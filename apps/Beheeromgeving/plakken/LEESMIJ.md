@@ -27,6 +27,10 @@ een fout bij B (een naam kan niet tegelijk variabele en named formula zijn).
 6. Optioneel: label toevoegen met Text `User().Email` (Y `224`), zodat de gebruiker ziet met welk account hij is ingelogd.
 7. `cntLoginCard_2` → Height: `340`
 
+**Sneller:** verwijder `cntLoginCard_2` (met alles erin), klik met rechts op `cntroot` → **Plakken**
+met de inhoud van `5-Scr_Login.cntLoginCard_2.yaml`. Dan staan alle teksten en het account-label goed.
+Zet `Scr_Login` daarna bovenaan de schermlijst (… → Move up).
+
 Volledig voorbeeld van het scherm: `../src/Scr_Login.pa.yaml`.
 
 Daarna: **publiceren** en testen volgens het testplan in de oplevering (StartScreen werkt niet tijdens bewerken in Studio).
