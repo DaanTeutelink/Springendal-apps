@@ -1,0 +1,1125 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrOrganisatieDetail:
+    Properties:
+      Fill: =RGBA(244, 245, 247, 1)
+      LoadingSpinnerColor: =RGBA(238, 127, 0, 1)
+      OnVisible: |-
+        =// Klantbeeld 360°
+        Set(_cmpNavSelID, 2);
+        If(IsBlank(_cmpNavIsExpanded), Set(_cmpNavIsExpanded, true));
+        If(IsBlank(varNavOpen), Set(varNavOpen, false));
+        If(true && varNavOpen, Set(varNavOpen, false));
+        If(IsBlank(gblOpenScreen), Set(gblOpenScreen, ""); Set(gblOpenID, If(false, 0)));
+        If(IsEmpty(colOrganisaties), ClearCollect(colOrganisaties, Organisaties));
+        If(IsEmpty(colLocaties), ClearCollect(colLocaties, KlantenLocaties));
+        If(IsEmpty(colAfdelingen), ClearCollect(colAfdelingen, KlantAfdelingen));
+        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord)));
+        If(IsBlank(gblOrgID), Set(gblOrgID, First(colOrganisaties).ID));
+        UpdateContext({locTab: "loc"});
+    Children:
+      - cntRootOrgD:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(244, 245, 247, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            PaddingLeft: =If(true, If(_cmpNavIsExpanded, 260, 64), 0)
+            Width: =Parent.Width
+          Children:
+            - conAppBarOrgD:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =If(false, 64, 72)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingLeft: =If(false, 8, 24)
+                  PaddingRight: =If(false, 12, 24)
+                Children:
+                  - icnMenuOrgD:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =RGBA(29, 29, 27, 1)
+                        Height: =40
+                        HoverColor: =RGBA(238, 127, 0, 1)
+                        Icon: =Icon.Hamburger
+                        OnSelect: =Set(varNavOpen, true)
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        Visible: =false
+                        Width: =40
+                  - icnBackOrgD:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =RGBA(29, 29, 27, 1)
+                        Height: =40
+                        HoverColor: =RGBA(238, 127, 0, 1)
+                        Icon: =Icon.ArrowLeft
+                        OnSelect: =Navigate(scrOrganisaties, ScreenTransition.None)
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        Width: =40
+                  - conTitlesOrgD:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =Parent.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblTitleOrgD:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(29, 29, 27, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =30
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =If(false, 17, 20)
+                              Text: =Coalesce(LookUp(colOrganisaties, ID = gblOrgID).Title, "Klantbeeld")
+                              Wrap: =false
+                        - lblSubtitleOrgD:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(95, 99, 104, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: ="Organisaties  ›  Klantbeeld 360°"
+                              Wrap: =false
+                  - btnOrgEditOrgD:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        Appearance: =ButtonAppearance.Outline
+                        BasePaletteColor: =RGBA(238, 127, 0, 1)
+                        Height: =36
+                        Icon: ="Edit"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: |-
+                          =Set(gblOpenID, gblOrgID);
+                          Set(gblOpenScreen, "organisaties");
+                          Navigate(scrOrganisaties, ScreenTransition.None)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Text: =If(false, "", "Bewerken")
+                        Visible: =(Coalesce(gblRol, "") in ["Beheerder", "Relatiebeheerder"])
+                        Width: =If(false, 44, 120)
+                  - btnOrgNewLocOrgD:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        BasePaletteColor: =RGBA(238, 127, 0, 1)
+                        Height: =36
+                        Icon: ="Add"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: |-
+                          =Set(gblOpenID, If(false, 0));
+                          Set(gblOpenScreen, "locaties");
+                          Navigate(scrLocaties, ScreenTransition.None)
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Text: =If(false, "", "Nieuwe locatie")
+                        Visible: =(Coalesce(gblRol, "") in ["Beheerder", "Relatiebeheerder"])
+                        Width: =If(false, 44, 160)
+            - rctAppBarDivOrgD:
+                Control: Rectangle@2.3.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderStyle: =BorderStyle.None
+                  Fill: =RGBA(224, 227, 231, 1)
+                  Height: =1
+                  LayoutMinHeight: =1
+                  LayoutMinWidth: =16
+                  Width: =Parent.Width
+            - cntBodyOrgD:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =16
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =24
+                  PaddingLeft: =Max(24, (App.Width - If(_cmpNavIsExpanded, 260, 64) - 1720) / 2)
+                  PaddingRight: =Max(24, (App.Width - If(_cmpNavIsExpanded, 260, 64) - 1720) / 2)
+                  PaddingTop: =24
+                Children:
+                  - conFactsOrgD:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =If(Parent.Width < 560, 228, Parent.Width < 1230, 144, 68)
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        LayoutWrap: =true
+                      Children:
+                        - cntFact0OrgD:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Height: =68
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =2
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =14
+                              PaddingRight: =14
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Width: =If(false, (Parent.Width - 8) / 2, 230)
+                            Children:
+                              - lblFactL0OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =11
+                                    Text: ="Organisatie-ID"
+                              - lblFactV0OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =14
+                                    Text: =Coalesce(LookUp(colOrganisaties, ID = gblOrgID).OrganisatieID, "—")
+                        - cntFact1OrgD:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Height: =68
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =2
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =14
+                              PaddingRight: =14
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Width: =If(false, (Parent.Width - 8) / 2, 230)
+                            Children:
+                              - lblFactL1OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =11
+                                    Text: ="Relatiebeheerder"
+                              - lblFactV1OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =14
+                                    Text: =Coalesce(LookUp(colOrganisaties, ID = gblOrgID).RelatieBeheerder.DisplayName, "—")
+                        - cntFact2OrgD:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Height: =68
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =2
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =14
+                              PaddingRight: =14
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Width: =If(false, (Parent.Width - 8) / 2, 230)
+                            Children:
+                              - lblFactL2OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =11
+                                    Text: ="E-mail beheerder"
+                              - lblFactV2OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =14
+                                    Text: =Coalesce(LookUp(colOrganisaties, ID = gblOrgID).RelatieBeheerder.Email, "—")
+                        - cntFact3OrgD:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Height: =68
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =2
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =14
+                              PaddingRight: =14
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Width: =If(false, (Parent.Width - 8) / 2, 230)
+                            Children:
+                              - lblFactL3OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =11
+                                    Text: ="Status"
+                              - lblFactV3OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =14
+                                    Text: =Coalesce(LookUp(colOrganisaties, ID = gblOrgID).Status.Value, "—")
+                        - cntFact4OrgD:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              Height: =68
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =2
+                              LayoutJustifyContent: =LayoutJustifyContent.Center
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =14
+                              PaddingRight: =14
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Width: =If(false, (Parent.Width - 8) / 2, 230)
+                            Children:
+                              - lblFactL4OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =11
+                                    Text: ="Laatst gewijzigd"
+                              - lblFactV4OrgD:
+                                  Control: ModernText@1.0.2
+                                  Properties:
+                                    AutoHeight: =true
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    FontWeight: =FontWeight.Semibold
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    Size: =14
+                                    Text: =Coalesce(Text(LookUp(colOrganisaties, ID = gblOrgID).Modified, "dd-mm-yyyy"), "—")
+                  - conKPIOrgD:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =cmpKPIOrgD.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - cmpKPIOrgD:
+                            Control: CanvasComponent
+                            ComponentName: cmpKPI
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AnimationEffect: ="Pop"
+                              ColumnsLayout: |-
+                                ={
+                                    Mobile: 2,
+                                    Tablet: 2,
+                                    Desktop: 3,
+                                    MobileBreakpoint: IfError(Index(App.SizeBreakpoints, 1).Value, 640),
+                                    TabletBreakpoint: IfError(Index(App.SizeBreakpoints, 2).Value, 1024),
+                                    DesktopBreakpoint: IfError(Index(App.SizeBreakpoints, 3).Value, 1366)
+                                }
+                              Data: |-
+                                =Table(
+                                    {Range: "", ID: 1, Icon: "MapPin", Value: CountRows(Filter(colLocaties, OrganisatieLookup.Id = gblOrgID)), Label: "Klantlocaties", PercentChange: 0, PercentLabel: "", IconBg: "#FDEFDF", IconColor: "#EE7F00", isHidden: false},
+                                    {Range: "", ID: 2, Icon: "Layers", Value: CountRows(Filter(colAfdelingen, KlantLocatie.Id in Filter(colLocaties, OrganisatieLookup.Id = gblOrgID).ID)), Label: "Afdelingen", PercentChange: 0, PercentLabel: "", IconBg: "#E6F2F9", IconColor: "#007AC2", isHidden: false},
+                                    {Range: "", ID: 3, Icon: "Check", Value: CountRows(Filter(colAfdelingen, Actief, KlantLocatie.Id in Filter(colLocaties, OrganisatieLookup.Id = gblOrgID).ID)), Label: "Actieve afdelingen", PercentChange: 0, PercentLabel: "", IconBg: "#E6F2F9", IconColor: "#007AC2", isHidden: false}
+                                )
+                              Height: |-
+                                =With(
+                                    {
+                                        bp: cmpKPIOrgD.ColumnsLayout,
+                                        w: App.Width,
+                                        cardCount: CountRows(Filter(cmpKPIOrgD.Data, !IfError(isHidden, false)))
+                                    },
+                                    With(
+                                        {cols: Max(1, If(w < bp.MobileBreakpoint, bp.Mobile, w < bp.TabletBreakpoint, bp.Tablet, bp.Desktop))},
+                                        With(
+                                            {rows: RoundUp(cardCount / cols, 0)},
+                                            If(
+                                                Or(cmpKPIOrgD.Style = "Compact", cmpKPIOrgD.Style = "Minimal"),
+                                                rows * (96 + cmpKPIOrgD.StyleConfig.space.md) + cmpKPIOrgD.StyleConfig.space.md,
+                                                rows * (cmpKPIOrgD.StyleConfig.heights.statsCardMax + cmpKPIOrgD.StyleConfig.space.lg) + cmpKPIOrgD.StyleConfig.space.lg
+                                            )
+                                        )
+                                    )
+                                )
+                              Icons: =nfKpiIcons
+                              IsLoading: =false
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnCardClick: =
+                              Style: =If(false, "Compact", "Standard")
+                              StyleConfig: |-
+                                ={
+                                    colors: {
+                                        cardBg:        RGBA(255, 255, 255, 1),
+                                        border:        RGBA(224, 227, 231, 1),
+                                        text:          RGBA(29, 29, 27, 1),
+                                        textMuted:     RGBA(95, 99, 104, 1),
+                                        positive:      ColorValue("#16A34A"),
+                                        negative:      ColorValue("#DC2626"),
+                                        neutral:       ColorValue("#9E9E9E"),
+                                        skeletonBase:  RGBA(229, 231, 235, 1),
+                                        skeletonShine: RGBA(249, 250, 251, 1)
+                                    },
+                                    space:  {xs: 4, sm: 8, md: 12, lg: 16, xl: 24},
+                                    radius: {md: 8, lg: 12},
+                                    type: {
+                                        value: {size: 30, sizeCompact: 20},
+                                        label: {size: 12},
+                                        body:  {size: 12}
+                                    },
+                                    heights: {statsCardMax: 150},
+                                    abbreviateThreshold: 10000
+                                }
+                              Width: =Parent.Width
+                  - conTabsOrgD:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =36
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - btnTablocOrgD:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Appearance: =If(Coalesce(locTab, "loc") = "loc", ButtonAppearance.Primary, ButtonAppearance.Secondary)
+                              BasePaletteColor: =RGBA(238, 127, 0, 1)
+                              Height: =36
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =UpdateContext({locTab: "loc"})
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Text: ="Locaties"
+                              Width: =130
+                        - btnTabafdOrgD:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              Appearance: =If(Coalesce(locTab, "loc") = "afd", ButtonAppearance.Primary, ButtonAppearance.Secondary)
+                              BasePaletteColor: =RGBA(238, 127, 0, 1)
+                              Height: =36
+                              LayoutMinHeight: =16
+                              LayoutMinWidth: =16
+                              OnSelect: |-
+                                =UpdateContext({locTab: "afd"})
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Text: ="Afdelingen"
+                              Width: =130
+                  - cntOrgTabsOrgD:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(224, 227, 231, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        Height: =462
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        RadiusBottomLeft: =12
+                        RadiusBottomRight: =12
+                        RadiusTopLeft: =12
+                        RadiusTopRight: =12
+                      Children:
+                        - conHeadOLocOrgD:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(249, 250, 251, 1)
+                              FillPortions: =0
+                              Height: =40
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =Coalesce(locTab, "loc") = "loc"
+                            Children:
+                              - lblHOLoc0OrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="LOCATIE"
+                                    Width: =If(Parent.Width < 620, (Parent.Width - 64) * 0.6250, (Parent.Width - 64) * 0.5172) - 12
+                                    X: =If(Parent.Width < 620, (Parent.Width - 64) * 0.0000, (Parent.Width - 64) * 0.0000) + 16
+                              - lblHOLoc1OrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="PLAATS"
+                                    Width: =If(Parent.Width < 620, (Parent.Width - 64) * 0.3750, (Parent.Width - 64) * 0.3103) - 12
+                                    X: =If(Parent.Width < 620, (Parent.Width - 64) * 0.6250, (Parent.Width - 64) * 0.5172) + 16
+                              - lblHOLoc2OrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="AFDELINGEN"
+                                    Visible: =Parent.Width >= 620
+                                    Width: =(Parent.Width - 64) * 0.1724 - 12
+                                    X: =(Parent.Width - 64) * 0.8276 + 16
+                        - rctHeadOLocOrgD:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderStyle: =BorderStyle.None
+                              Fill: =RGBA(224, 227, 231, 1)
+                              Height: =1
+                              LayoutMinHeight: =1
+                              LayoutMinWidth: =16
+                              Width: =Parent.Width
+                        - galOLocOrgD:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              FillPortions: =0
+                              Height: =420
+                              Items: =SortByColumns(AddColumns(Filter(colLocaties, OrganisatieLookup.Id = gblOrgID) As l, AantalAfd, CountRows(Filter(colAfdelingen, KlantLocatie.Id = l.ID))), "field_1")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(gblOpenID, ThisItem.ID);
+                                Set(gblOpenScreen, "locaties");
+                                Navigate(scrLocaties, ScreenTransition.None)
+                              TemplateFill: =RGBA(255, 255, 255, 1)
+                              TemplatePadding: =0
+                              TemplateSize: =60
+                              Visible: =Coalesce(locTab, "loc") = "loc"
+                            Children:
+                              - lblOLoc0aOrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =22
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Text: =ThisItem.field_1
+                                    Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.6250, (Parent.TemplateWidth - 64) * 0.5172) - 12
+                                    Wrap: =false
+                                    X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.0000, (Parent.TemplateWidth - 64) * 0.0000) + 16
+                                    Y: =10
+                              - lblOLoc0bOrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =18
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: =ThisItem.Title
+                                    Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.6250, (Parent.TemplateWidth - 64) * 0.5172) - 12
+                                    Wrap: =false
+                                    X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.0000, (Parent.TemplateWidth - 64) * 0.0000) + 16
+                                    Y: =32
+                              - lblOLoc1OrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =60
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.field_2
+                                    Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.3750, (Parent.TemplateWidth - 64) * 0.3103) - 12
+                                    X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.6250, (Parent.TemplateWidth - 64) * 0.5172) + 16
+                              - lblOLoc2OrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =60
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =12
+                                    Text: =ThisItem.AantalAfd
+                                    Visible: =Parent.TemplateWidth >= 620
+                                    Width: =(Parent.TemplateWidth - 64) * 0.1724 - 12
+                                    X: =(Parent.TemplateWidth - 64) * 0.8276 + 16
+                              - icnRowOLocOrgD:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Height: =24
+                                    HoverColor: =RGBA(238, 127, 0, 1)
+                                    Icon: =Icon.ChevronRight
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =4
+                                    PaddingLeft: =4
+                                    PaddingRight: =4
+                                    PaddingTop: =4
+                                    Width: =24
+                                    X: =Parent.TemplateWidth - 52
+                                    Y: =18
+                              - rctRowOLocOrgD:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(238, 240, 243, 1)
+                                    Height: =1
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - 1
+                        - lblEmptyOLocOrgD:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(95, 99, 104, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =80
+                              Text: ="Nog geen locaties gekoppeld"
+                              Visible: =(Coalesce(locTab, "loc") = "loc") && CountRows(galOLocOrgD.AllItems) = 0
+                        - conHeadOAfdOrgD:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(249, 250, 251, 1)
+                              FillPortions: =0
+                              Height: =40
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Visible: =Coalesce(locTab, "loc") = "afd"
+                            Children:
+                              - lblHOAfd0OrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="AFDELING"
+                                    Width: =If(Parent.Width < 620, (Parent.Width - 64) * 0.7143, (Parent.Width - 64) * 0.7143) - 12
+                                    X: =If(Parent.Width < 620, (Parent.Width - 64) * 0.0000, (Parent.Width - 64) * 0.0000) + 16
+                              - lblHOAfd1OrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: ="STATUS"
+                                    Width: =If(Parent.Width < 620, (Parent.Width - 64) * 0.2857, (Parent.Width - 64) * 0.2857) - 12
+                                    X: =If(Parent.Width < 620, (Parent.Width - 64) * 0.7143, (Parent.Width - 64) * 0.7143) + 16
+                        - rctHeadOAfdOrgD:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderStyle: =BorderStyle.None
+                              Fill: =RGBA(224, 227, 231, 1)
+                              Height: =1
+                              LayoutMinHeight: =1
+                              LayoutMinWidth: =16
+                              Width: =Parent.Width
+                        - galOAfdOrgD:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              FillPortions: =0
+                              Height: =420
+                              Items: =SortByColumns(AddColumns(Filter(colAfdelingen, KlantLocatie.Id in Filter(colLocaties, OrganisatieLookup.Id = gblOrgID).ID) As a, StatusTxt, If(a.Actief, "Actief", "Inactief")), "AfdelingNaam")
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(gblOpenID, ThisItem.ID);
+                                Set(gblOpenScreen, "afdelingen");
+                                Navigate(scrAfdelingen, ScreenTransition.None)
+                              TemplateFill: =RGBA(255, 255, 255, 1)
+                              TemplatePadding: =0
+                              TemplateSize: =60
+                              Visible: =Coalesce(locTab, "loc") = "afd"
+                            Children:
+                              - lblOAfd0aOrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =22
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Text: =ThisItem.AfdelingNaam
+                                    Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.7143, (Parent.TemplateWidth - 64) * 0.7143) - 12
+                                    Wrap: =false
+                                    X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.0000, (Parent.TemplateWidth - 64) * 0.0000) + 16
+                                    Y: =10
+                              - lblOAfd0bOrgD:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =18
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =11
+                                    Text: =ThisItem.KlantLocatie.Value
+                                    Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.7143, (Parent.TemplateWidth - 64) * 0.7143) - 12
+                                    Wrap: =false
+                                    X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.0000, (Parent.TemplateWidth - 64) * 0.0000) + 16
+                                    Y: =32
+                              - htmOAfd1OrgD:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =30
+                                    HtmlText: |-
+                                      =With(
+                                          {_s: ThisItem.StatusTxt},
+                                          If(
+                                              IsBlank(_s),
+                                              "",
+                                              "<div style='padding-top:4px'><span style='display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;background:" &
+                                              Switch(_s, "Actief", "#DCFCE7", "Inactief", "#F3F4F6", "#F3F4F6") & ";color:" &
+                                              Switch(_s, "Actief", "#166534", "Inactief", "#4B5563", "#4B5563") & "'>" & _s & "</span></div>"
+                                          )
+                                      )
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.2857, (Parent.TemplateWidth - 64) * 0.2857) - 12
+                                    X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.7143, (Parent.TemplateWidth - 64) * 0.7143) + 16
+                                    Y: =15
+                              - icnRowOAfdOrgD:
+                                  Control: Classic/Icon@2.5.0
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Height: =24
+                                    HoverColor: =RGBA(238, 127, 0, 1)
+                                    Icon: =Icon.ChevronRight
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =4
+                                    PaddingLeft: =4
+                                    PaddingRight: =4
+                                    PaddingTop: =4
+                                    Width: =24
+                                    X: =Parent.TemplateWidth - 52
+                                    Y: =18
+                              - rctRowOAfdOrgD:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(238, 240, 243, 1)
+                                    Height: =1
+                                    Width: =Parent.TemplateWidth
+                                    Y: =Parent.TemplateHeight - 1
+                        - lblEmptyOAfdOrgD:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(95, 99, 104, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =80
+                              Text: ="Nog geen afdelingen"
+                              Visible: =(Coalesce(locTab, "loc") = "afd") && CountRows(galOAfdOrgD.AllItems) = 0
+      - htmlNavBlurOrgD:
+          Control: HtmlViewer@2.1.0
+          Properties:
+            Height: =Parent.Height
+            HtmlText: ="<div style='display:block;width:" & Self.Width & "px;height:" & (Self.Height - 1) & "px;background:rgba(0,0,0,0.3);backdrop-filter:blur(6px);'></div>"
+            OnSelect: =Set(varNavOpen, false)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Visible: =false && varNavOpen
+            Width: =Parent.Width
+      - cntNavHostOrgD:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 87, 138, 1)
+            Height: =Parent.Height
+            Visible: =true || varNavOpen
+            Width: =If(false, 260, If(_cmpNavIsExpanded, 260, 64))
+          Children:
+            - lblNavLogoOrgD:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =18
+                  Text: =If((_cmpNavIsExpanded || false), "Springendal", "S")
+                  Width: =Parent.Width - 64
+                  X: =20
+                  Y: =12
+            - icnNavToggleOrgD:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(214, 232, 244, 1)
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  Icon: =Icon.Hamburger
+                  OnSelect: =Set(_cmpNavIsExpanded, !_cmpNavIsExpanded)
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =40
+                  X: =If((_cmpNavIsExpanded || false), Parent.Width - 48, 12)
+                  Y: =12
+            - icnNavCloseOrgD:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(214, 232, 244, 1)
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  Icon: =Icon.Cancel
+                  OnSelect: =Set(varNavOpen, false)
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Visible: =false
+                  Width: =40
+                  X: =Parent.Width - 48
+                  Y: =12
+            - galNavOrgD:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =Parent.Height - 64 - 64
+                  Items: =Filter(nfNavBasis, IsSection || Coalesce(gblRol, "") in Split(Rollen, ";"))
+                  OnSelect: |-
+                    =Set(_cmpNavSelID, ThisItem.ID);
+                    Set(varNavOpen, false);
+                    Switch(
+                        ThisItem.ID,
+                        1, Navigate(scrDashboard, ScreenTransition.None),
+                        2, Navigate(scrOrganisaties, ScreenTransition.None),
+                        3, Navigate(scrLocaties, ScreenTransition.None),
+                        4, Navigate(scrAfdelingen, ScreenTransition.None),
+                        7, Navigate(scrLeveringen, ScreenTransition.None),
+                        16, Navigate(scrExtraArtikelen, ScreenTransition.None),
+                        17, Navigate(scrExtraBestellingen, ScreenTransition.None),
+                        14, Navigate(scrGebruikers, ScreenTransition.None),
+                        Notify("Deze module volgt in een latere fase.", NotificationType.Information)
+                    )
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =44
+                  Width: =Parent.Width
+                  Y: =64
+                Children:
+                  - conNavSelOrgD:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =If(ThisItem.ID = _cmpNavSelID, RGBA(238, 127, 0, 1), RGBA(0, 0, 0, 0))
+                        Height: =Parent.TemplateHeight - 6
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =!ThisItem.IsSection
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =3
+                  - imgNavIcoOrgD:
+                      Control: Image@2.2.3
+                      Properties:
+                        Height: =22
+                        Image: ="data:image/svg+xml;utf8," & EncodeUrl(LookUp(nfNavIcons, Name = ThisItem.Icon).SVG)
+                        OnSelect: =Select(Parent)
+                        Tooltip: =ThisItem.Title
+                        Visible: =!ThisItem.IsSection
+                        Width: =22
+                        X: =If((_cmpNavIsExpanded || false), 22, (Parent.TemplateWidth - 22) / 2)
+                        Y: =11
+                  - lblNavTxtOrgD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.ID = _cmpNavSelID, RGBA(255, 255, 255, 1), RGBA(214, 232, 244, 1))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =ThisItem.Title
+                        Visible: =!ThisItem.IsSection && (_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 64
+                        Wrap: =false
+                        X: =56
+                  - lblNavSecOrgD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(150, 190, 220, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10
+                        Text: =Upper(ThisItem.Title)
+                        Visible: =ThisItem.IsSection && (_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 30
+                        X: =22
+                        Y: =14
+                  - rctNavSecLineOrgD:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Fill: =RGBA(30, 110, 160, 1)
+                        Height: =1
+                        Visible: =ThisItem.IsSection && !(_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 32
+                        X: =16
+                        Y: =22
+            - rctNavFootLineOrgD:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  Fill: =RGBA(30, 110, 160, 1)
+                  Height: =1
+                  Width: =Parent.Width
+                  Y: =Parent.Height - 64
+            - htmNavAvatarOrgD:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: ="<div style='width:32px;height:32px;border-radius:50%;background:#E6F2F9;color:#00578A;font:700 13px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center'>" & Left(Coalesce(gblUserNaam, User().FullName), 1) & "</div>"
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Width: =34
+                  X: =16
+                  Y: =Parent.Height - 48
+            - lblNavUserOrgD:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: =Coalesce(gblUserNaam, User().FullName)
+                  Visible: =(_cmpNavIsExpanded || false)
+                  Width: =Parent.Width - 66
+                  Wrap: =false
+                  X: =58
+                  Y: =Parent.Height - 52
+            - lblNavRoleOrgD:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(150, 190, 220, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =18
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =11
+                  Text: =Coalesce(gblRol, "")
+                  Visible: =(_cmpNavIsExpanded || false)
+                  Width: =Parent.Width - 66
+                  X: =58
+                  Y: =Parent.Height - 32
