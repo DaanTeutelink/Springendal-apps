@@ -1,0 +1,618 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  Scr_RittenChoice:
+    Properties:
+      Fill: =RGBA(244, 245, 247, 1)
+      LoadingSpinnerColor: =RGBA(238, 127, 0, 1)
+      OnVisible: |-
+        =// Ritten van de vestiging, ingedeeld per dag op basis van het eerste cijfer van het ritnummer:
+        // 1 = maandag ... 5 = vrijdag (de zondagritten zijn 1-nummers en staan dus bij maandag).
+        ClearCollect(
+            colRittenVest,
+            AddColumns(
+                Filter(Transport_Ritten, Vestiging = varVestiging) As r,
+                RitDag, Max(1, Min(5, IfError(Value(Left(Text(r.Ritnummer), 1)), 1)))
+            )
+        );
+        // Alle ritstops één keer ophalen; tellen en tonen gebeurt daarna in de app (geen delegatiewaarschuwing).
+        // Zet Instellingen > Algemeen > Gegevensrijlimiet op 2000.
+        ClearCollect(colStopsAlle, Transport_RitStops);
+        // Standaard de dag van vandaag (in het weekend: maandag)
+        UpdateContext({locDag: With({wd: Weekday(Today(), StartOfWeek.Monday)}, If(wd > 5, 1, wd))})
+    Children:
+      - cntRootRc:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(244, 245, 247, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width
+          Children:
+            - conHeaderRc:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(0, 122, 194, 1)
+                  FillPortions: =0
+                  Height: =84
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =16
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingLeft: =16
+                  PaddingRight: =24
+                Children:
+                  - icnBackRc:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =RGBA(255, 255, 255, 1)
+                        Height: =56
+                        HoverColor: =RGBA(255, 220, 180, 1)
+                        Icon: =Icon.ArrowLeft
+                        OnSelect: =Navigate(Scr_LocationChoice, ScreenTransition.Fade)
+                        PaddingBottom: =14
+                        PaddingLeft: =14
+                        PaddingRight: =14
+                        PaddingTop: =14
+                        Width: =56
+                  - htmLogoRc:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: ="<span style='display:inline-block;background:#EE7F00;color:#fff;font:italic 700 18px Segoe UI,sans-serif;padding:6px 14px;border-radius:8px'>Springendal</span>"
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Width: =150
+                  - conHTRc:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =Parent.Height
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblHTitleRc:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(255, 255, 255, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =22
+                              Text: ="Ritten " & varVestiging
+                        - lblHSubRc:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(214, 232, 244, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =22
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Text: =CountRows(colRittenVest) & " ritten deze week  ·  " & CountRows(Gallery_Ritten.AllItems) & " op " & Lower(Switch(locDag, 1, "maandag", 2, "dinsdag", 3, "woensdag", 4, "donderdag", "vrijdag"))
+                  - lblClockRc:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Right
+                        Color: =RGBA(255, 255, 255, 1)
+                        Font: =Font.'Segoe UI'
+                        Height: =30
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =15
+                        Text: =Text(Now(), "dddd d mmmm", "nl-NL")
+                        Width: =260
+            - cntBodyRc:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =20
+                  PaddingLeft: =24
+                  PaddingRight: =24
+                  PaddingTop: =20
+                Children:
+                  - cntRitList:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(224, 227, 231, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Width: =Parent.Width * 0.4
+                      Children:
+                        - lblRitListH:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(29, 29, 27, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =52
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =20
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =18
+                              Text: =Switch(locDag, 1, "Maandag", 2, "Dinsdag", 3, "Woensdag", 4, "Donderdag", "Vrijdag") & "  ·  kies je rit"
+                        - conDagen:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =64
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =6
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =16
+                              PaddingLeft: =16
+                              PaddingRight: =16
+                            Children:
+                              - btnDag1:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(locDag = 1, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    Color: =If(locDag = 1, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    Fill: =If(locDag = 1, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1))
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    Height: =48
+                                    HoverBorderColor: =If(locDag = 1, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    HoverColor: =If(locDag = 1, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    HoverFill: =ColorFade(If(locDag = 1, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =UpdateContext({locDag: 1})
+                                    PressedBorderColor: =If(locDag = 1, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    PressedColor: =If(locDag = 1, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    PressedFill: =ColorFade(If(locDag = 1, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Text: ="Ma" & If(Weekday(Today(), StartOfWeek.Monday) = 1, " •", "")
+                              - btnDag2:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(locDag = 2, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    Color: =If(locDag = 2, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    Fill: =If(locDag = 2, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1))
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    Height: =48
+                                    HoverBorderColor: =If(locDag = 2, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    HoverColor: =If(locDag = 2, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    HoverFill: =ColorFade(If(locDag = 2, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =UpdateContext({locDag: 2})
+                                    PressedBorderColor: =If(locDag = 2, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    PressedColor: =If(locDag = 2, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    PressedFill: =ColorFade(If(locDag = 2, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Text: ="Di" & If(Weekday(Today(), StartOfWeek.Monday) = 2, " •", "")
+                              - btnDag3:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(locDag = 3, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    Color: =If(locDag = 3, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    Fill: =If(locDag = 3, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1))
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    Height: =48
+                                    HoverBorderColor: =If(locDag = 3, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    HoverColor: =If(locDag = 3, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    HoverFill: =ColorFade(If(locDag = 3, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =UpdateContext({locDag: 3})
+                                    PressedBorderColor: =If(locDag = 3, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    PressedColor: =If(locDag = 3, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    PressedFill: =ColorFade(If(locDag = 3, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Text: ="Wo" & If(Weekday(Today(), StartOfWeek.Monday) = 3, " •", "")
+                              - btnDag4:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(locDag = 4, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    Color: =If(locDag = 4, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    Fill: =If(locDag = 4, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1))
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    Height: =48
+                                    HoverBorderColor: =If(locDag = 4, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    HoverColor: =If(locDag = 4, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    HoverFill: =ColorFade(If(locDag = 4, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =UpdateContext({locDag: 4})
+                                    PressedBorderColor: =If(locDag = 4, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    PressedColor: =If(locDag = 4, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    PressedFill: =ColorFade(If(locDag = 4, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Text: ="Do" & If(Weekday(Today(), StartOfWeek.Monday) = 4, " •", "")
+                              - btnDag5:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =If(locDag = 5, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    Color: =If(locDag = 5, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    Fill: =If(locDag = 5, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1))
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    Height: =48
+                                    HoverBorderColor: =If(locDag = 5, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    HoverColor: =If(locDag = 5, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    HoverFill: =ColorFade(If(locDag = 5, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =UpdateContext({locDag: 5})
+                                    PressedBorderColor: =If(locDag = 5, RGBA(238, 127, 0, 1), RGBA(224, 227, 231, 1))
+                                    PressedColor: =If(locDag = 5, RGBA(255, 255, 255, 1), RGBA(29, 29, 27, 1))
+                                    PressedFill: =ColorFade(If(locDag = 5, RGBA(238, 127, 0, 1), RGBA(255, 255, 255, 1)), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Text: ="Vr" & If(Weekday(Today(), StartOfWeek.Monday) = 5, " •", "")
+                        - rctRitListH:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderStyle: =BorderStyle.None
+                              Fill: =RGBA(224, 227, 231, 1)
+                              Height: =1
+                              LayoutMinHeight: =1
+                              LayoutMinWidth: =16
+                              Width: =Parent.Width
+                        - Gallery_Ritten:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              Items: =Sort(Filter(colRittenVest, RitDag = locDag), Ritnummer, SortOrder.Ascending)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplateFill: =If(ThisItem.IsSelected, RGBA(230, 242, 249, 1), RGBA(255, 255, 255, 1))
+                              TemplatePadding: =0
+                              TemplateSize: =88
+                            Children:
+                              - rctRitSel:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(238, 127, 0, 1)
+                                    Height: =Parent.TemplateHeight - 16
+                                    Visible: =ThisItem.IsSelected
+                                    Width: =6
+                                    Y: =8
+                              - lblRitNr:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Bold
+                                    Height: =30
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =20
+                                    Text: =ThisItem.Ritnummer
+                                    Width: =Parent.TemplateWidth - 130
+                                    X: =24
+                                    Y: =14
+                              - lblRitTitle:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =24
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =ThisItem.Title
+                                    Width: =Parent.TemplateWidth - 130
+                                    X: =24
+                                    Y: =46
+                              - htmRitCount:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    HtmlText: ="<div style='text-align:right;padding-top:6px'><span style='background:#E6F2F9;color:#00578A;font:600 14px Segoe UI,sans-serif;padding:6px 12px;border-radius:999px'>" & CountRows(Filter(colStopsAlle, Rit.Value = ThisItem.Title)) & " stops</span></div>"
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =104
+                                    X: =Parent.TemplateWidth - 120
+                                    Y: =22
+                              - rctRitLine:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(238, 240, 243, 1)
+                                    Height: =1
+                                    Width: =Parent.TemplateWidth - 32
+                                    X: =16
+                                    Y: =Parent.TemplateHeight - 1
+                        - lblRitEmpty:
+                            Control: Label@2.5.1
+                            Properties:
+                              Align: =Align.Center
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(95, 99, 104, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =80
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =15
+                              Text: ="Geen ritten op deze dag voor " & varVestiging
+                              Visible: =CountRows(Gallery_Ritten.AllItems) = 0
+                  - cntRitPreview:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(224, 227, 231, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                      Children:
+                        - conPrevHead:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =56
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =20
+                              PaddingRight: =20
+                            Children:
+                              - lblPrevH:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =56
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =18
+                                    Text: =If(IsBlank(Gallery_Ritten.Selected), "Stops", "Stops in rit " & Gallery_Ritten.Selected.Ritnummer)
+                              - lblPrevCount:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Right
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =56
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =15
+                                    Text: =CountRows(Gallery5.AllItems) & " stops"
+                                    Width: =120
+                        - rctPrevH:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderStyle: =BorderStyle.None
+                              Fill: =RGBA(224, 227, 231, 1)
+                              Height: =1
+                              LayoutMinHeight: =1
+                              LayoutMinWidth: =16
+                              Width: =Parent.Width
+                        - Gallery5:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              Items: =Sort(Filter(colStopsAlle, Rit.Value = Gallery_Ritten.Selected.Title), StopVolgorde, SortOrder.Ascending)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplatePadding: =0
+                              TemplateSize: =72
+                            Children:
+                              - htmPrevNr:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    HtmlText: ="<div style='width:36px;height:36px;border-radius:50%;background:" & "#007AC2" & ";color:#fff;font:700 15px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center'>" & ThisItem.StopVolgorde & "</div>"
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =40
+                                    X: =20
+                                    Y: =16
+                              - lblPrevKlant:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =28
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =17
+                                    Text: =ThisItem.Klant.Value
+                                    Width: =Parent.TemplateWidth - 96
+                                    X: =76
+                                    Y: =10
+                              - lblPrevTitle:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =22
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Text: =ThisItem.Title
+                                    Width: =Parent.TemplateWidth - 96
+                                    X: =76
+                                    Y: =38
+                              - rctPrevLine:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(238, 240, 243, 1)
+                                    Height: =1
+                                    Width: =Parent.TemplateWidth - 96
+                                    X: =76
+                                    Y: =Parent.TemplateHeight - 1
+                        - conStart:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =96
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =16
+                              PaddingLeft: =20
+                              PaddingRight: =20
+                              PaddingTop: =16
+                            Children:
+                              - Btn_Start:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderThickness: =0
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    DisplayMode: =If(IsBlank(Gallery_Ritten.Selected) || CountRows(Gallery5.AllItems) = 0, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =RGBA(238, 127, 0, 1)
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    Height: =64
+                                    HoverBorderColor: =RGBA(0, 0, 0, 0)
+                                    HoverColor: =RGBA(255, 255, 255, 1)
+                                    HoverFill: =ColorFade(RGBA(238, 127, 0, 1), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =Set(varRit, Gallery_Ritten.Selected);
+                                      Navigate(Scr_Rit, ScreenTransition.Fade)
+                                    PressedBorderColor: =RGBA(0, 0, 0, 0)
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =ColorFade(RGBA(238, 127, 0, 1), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Size: =20
+                                    Text: =If(IsBlank(Gallery_Ritten.Selected), "Kies eerst een rit", "Start rit " & Gallery_Ritten.Selected.Ritnummer & "  →")

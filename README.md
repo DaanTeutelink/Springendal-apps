@@ -20,6 +20,7 @@ _import/            ← inbox voor .msapp-bestanden (gaat NIET mee in git)
 | App | Map | Status | Mag het team aan werken |
 |---|---|---|---|
 | Beheeromgeving (SPR_Beheeer_App) | `apps/Beheeromgeving/` | BEVESTIGD, nog niet in gebruik | ja |
+| Chauffeursapp | `apps/Chauffeursapp/` | BEVESTIGD, in gebruik op tablets | ja |
 
 ## Spelregels
 - **Geen persoonsgegevens** in deze repo: geen namen, adressen, telefoonnummers of e-mailadressen
