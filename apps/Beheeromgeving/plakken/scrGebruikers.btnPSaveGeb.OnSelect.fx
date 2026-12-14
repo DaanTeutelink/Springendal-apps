@@ -24,7 +24,7 @@ IfError(
                 }
             )
         },
-        ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord));
+        ClearCollect(colGebruikers, CORE_GebruikersToegang);
         UpdateContext({locSelID: r.ID})
     ),
     Notify("Opslaan is mislukt: " & FirstError.Message, NotificationType.Error),

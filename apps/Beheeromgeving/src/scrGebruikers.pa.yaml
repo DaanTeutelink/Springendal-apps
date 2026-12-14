@@ -18,7 +18,7 @@ Screens:
         If(IsBlank(varNavOpen), Set(varNavOpen, false));
         If(true && varNavOpen, Set(varNavOpen, false));
         If(IsBlank(gblOpenScreen), Set(gblOpenScreen, ""); Set(gblOpenID, If(false, 0)));
-        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord)));
+        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, CORE_GebruikersToegang));
         UpdateContext({locMode: "", locSelID: If(false, 0), locConfirm: false});
         If(gblOpenScreen = "gebruikers", UpdateContext({locSelID: gblOpenID, locMode: If(IsBlank(gblOpenID), "new", "edit")}); Set(gblOpenScreen, ""));
     Children:
@@ -117,7 +117,7 @@ Screens:
                         HoverColor: =RGBA(238, 127, 0, 1)
                         Icon: =Icon.Reload
                         OnSelect: |-
-                          =ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord));
+                          =ClearCollect(colGebruikers, CORE_GebruikersToegang);
                           Notify("Gegevens vernieuwd", NotificationType.Success)
                         PaddingBottom: =8
                         PaddingLeft: =8
@@ -863,7 +863,7 @@ Screens:
                                                             }
                                                         )
                                                     },
-                                                    ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord));
+                                                    ClearCollect(colGebruikers, CORE_GebruikersToegang);
                                                     UpdateContext({locSelID: r.ID})
                                                 ),
                                                 Notify("Opslaan is mislukt: " & FirstError.Message, NotificationType.Error),

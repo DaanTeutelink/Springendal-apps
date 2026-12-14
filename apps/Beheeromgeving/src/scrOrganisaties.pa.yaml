@@ -20,7 +20,7 @@ Screens:
         If(IsBlank(gblOpenScreen), Set(gblOpenScreen, ""); Set(gblOpenID, If(false, 0)));
         If(IsEmpty(colOrganisaties), ClearCollect(colOrganisaties, Organisaties));
         If(IsEmpty(colLocaties), ClearCollect(colLocaties, KlantenLocaties));
-        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord)));
+        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, CORE_GebruikersToegang));
         UpdateContext({locMode: "", locSelID: If(false, 0), locConfirm: false});
         If(gblOpenScreen = "organisaties", UpdateContext({locSelID: gblOpenID, locMode: If(IsBlank(gblOpenID), "new", "edit")}); Set(gblOpenScreen, ""));
     Children:
@@ -122,7 +122,7 @@ Screens:
                         OnSelect: |-
                           =ClearCollect(colOrganisaties, Organisaties);
                           ClearCollect(colLocaties, KlantenLocaties);
-                          ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord));
+                          ClearCollect(colGebruikers, CORE_GebruikersToegang);
                           Notify("Gegevens vernieuwd", NotificationType.Success)
                         PaddingBottom: =8
                         PaddingLeft: =8
