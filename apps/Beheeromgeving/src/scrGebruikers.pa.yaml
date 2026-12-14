@@ -770,52 +770,6 @@ Screens:
                                                 SelectionColor: =RGBA(255, 255, 255, 1)
                                                 SelectionFill: =RGBA(238, 127, 0, 1)
                                                 Size: =12
-                                    - grpFWachtwoordGeb:
-                                        Control: GroupContainer@1.5.0
-                                        Variant: AutoLayout
-                                        Properties:
-                                          DropShadow: =DropShadow.None
-                                          FillPortions: =0
-                                          Height: =60
-                                          LayoutAlignItems: =LayoutAlignItems.Stretch
-                                          LayoutDirection: =LayoutDirection.Vertical
-                                          LayoutGap: =4
-                                          LayoutMinHeight: =0
-                                          LayoutMinWidth: =0
-                                        Children:
-                                          - lblFWachtwoordGeb:
-                                              Control: ModernText@1.0.2
-                                              Properties:
-                                                AutoHeight: =true
-                                                Color: =RGBA(95, 99, 104, 1)
-                                                FontWeight: =FontWeight.Semibold
-                                                LayoutMinHeight: =0
-                                                LayoutMinWidth: =0
-                                                Size: =12
-                                                Text: ="Nieuw wachtwoord (leeg laten = ongewijzigd)"
-                                          - txtFWachtwoordGeb:
-                                              Control: Classic/TextInput@2.3.2
-                                              Properties:
-                                                AlignInContainer: =AlignInContainer.Stretch
-                                                BorderColor: =RGBA(224, 227, 231, 1)
-                                                BorderThickness: =1
-                                                Color: =RGBA(29, 29, 27, 1)
-                                                Default: =""
-                                                DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
-                                                FocusedBorderColor: =RGBA(238, 127, 0, 1)
-                                                FocusedBorderThickness: =2
-                                                Font: =Font.'Segoe UI'
-                                                Height: =36
-                                                HoverBorderColor: =RGBA(160, 166, 174, 1)
-                                                LayoutMinHeight: =0
-                                                LayoutMinWidth: =0
-                                                Mode: =TextMode.Password
-                                                PaddingLeft: =10
-                                                RadiusBottomLeft: =6
-                                                RadiusBottomRight: =6
-                                                RadiusTopLeft: =6
-                                                RadiusTopRight: =6
-                                                Size: =12
                                     - grpFLocatiesGeb:
                                         Control: GroupContainer@1.5.0
                                         Variant: AutoLayout
@@ -894,8 +848,6 @@ Screens:
                                                 Notify("Vul een geldig e-mailadres in.", NotificationType.Error),
                                                 CountRows(Filter(colGebruikers, Lower(GebruikerEmail) = Lower(Trim(txtFGebruikerEmailGeb.Text)), ID <> Coalesce(locSelID, -1))) > 0,
                                                 Notify("Er bestaat al een gebruiker met dit e-mailadres.", NotificationType.Error),
-                                                locMode = "new" && IsBlank(txtFWachtwoordGeb.Text),
-                                                Notify("Geef een nieuwe gebruiker een wachtwoord.", NotificationType.Error),
                                             IfError(
                                                 With(
                                                     {
@@ -904,10 +856,9 @@ Screens:
                                                             If(locMode = "new", Defaults(CORE_GebruikersToegang), LookUp(CORE_GebruikersToegang, ID = locSelID)),
                                                             {
                                                                 GebruikerNaam: Trim(txtFGebruikerNaamGeb.Text),
-                                                GebruikerEmail: Trim(txtFGebruikerEmailGeb.Text),
+                                                GebruikerEmail: Lower(Trim(txtFGebruikerEmailGeb.Text)),
                                                 Rol: ddFRolGeb.Selected,
                                                 Actief: ddFActiefGeb.Selected.Value = "Ja",
-                                                Wachtwoord: If(IsBlank(txtFWachtwoordGeb.Text), LookUp(CORE_GebruikersToegang, ID = locSelID).Wachtwoord, txtFWachtwoordGeb.Text),
                                                 Title: If(locMode = "new", Text(Coalesce(Max(colGebruikers, ID), 0) + 1), LookUp(colGebruikers, ID = locSelID).Title)
                                                             }
                                                         )
