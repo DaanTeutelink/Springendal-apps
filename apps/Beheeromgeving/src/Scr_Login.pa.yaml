@@ -11,11 +11,6 @@ Screens:
     Properties:
       Fill: =RGBA(244, 245, 247, 1)
       LoadingSpinnerColor: =RGBA(238, 127, 0, 1)
-      OnVisible: |-
-        =Set(varIngelogd, false);
-        Set(varToonWachtwoord, false);
-        Set(gblRol, "");
-        Reset(txtPassword_2)
     Children:
       - cntroot:
           Control: GroupContainer@1.5.0
@@ -40,7 +35,7 @@ Screens:
                   BorderThickness: =1
                   DropShadow: =DropShadow.None
                   Fill: =RGBA(255, 255, 255, 1)
-                  Height: =500
+                  Height: =340
                   RadiusBottomLeft: =14
                   RadiusBottomRight: =14
                   RadiusTopLeft: =14
@@ -73,7 +68,7 @@ Screens:
                         PaddingRight: =0
                         PaddingTop: =0
                         Size: =If(App.Width < 500, 20, 22)
-                        Text: ="Welkom bij Springendal"
+                        Text: ="Geen toegang"
                         Width: =Parent.Width - 64
                         X: =32
                         Y: =100
@@ -83,150 +78,32 @@ Screens:
                         Align: =Align.Center
                         Color: =RGBA(95, 99, 104, 1)
                         Font: =Font.'Segoe UI'
+                        Height: =72
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: ="Je account heeft (nog) geen toegang tot het beheerplatform, of je account is niet actief."
+                        Width: =Parent.Width - 64
+                        X: =32
+                        Y: =144
+                  - lblAccount_2:
+                      Control: Label@2.5.1
+                      Properties:
+                        Align: =Align.Center
+                        Color: =RGBA(29, 29, 27, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
                         Height: =28
                         PaddingBottom: =0
                         PaddingLeft: =0
                         PaddingRight: =0
                         PaddingTop: =0
-                        Text: ="Log in op het beheerplatform."
-                        Width: =Parent.Width - 64
-                        X: =32
-                        Y: =140
-                  - lblEmail_2:
-                      Control: Label@2.5.1
-                      Properties:
-                        Color: =RGBA(29, 29, 27, 1)
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        Height: =24
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        PaddingTop: =0
                         Size: =12
-                        Text: ="E-mailadres"
+                        Text: =User().Email
                         Width: =Parent.Width - 64
                         X: =32
-                        Y: =190
-                  - txtEmail_2:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        BorderColor: =RGBA(224, 227, 231, 1)
-                        BorderThickness: =1
-                        Color: =RGBA(29, 29, 27, 1)
-                        Default: =""
-                        FocusedBorderColor: =RGBA(238, 127, 0, 1)
-                        FocusedBorderThickness: =2
-                        Font: =Font.'Segoe UI'
-                        Height: =48
-                        HintText: ="naam@springendal.nl"
-                        HoverBorderColor: =RGBA(160, 166, 174, 1)
-                        PaddingLeft: =10
-                        RadiusBottomLeft: =6
-                        RadiusBottomRight: =6
-                        RadiusTopLeft: =6
-                        RadiusTopRight: =6
-                        Size: =12
-                        Width: =Parent.Width - 64
-                        X: =32
-                        Y: =218
-                  - lblPassword_2:
-                      Control: Label@2.5.1
-                      Properties:
-                        Color: =RGBA(29, 29, 27, 1)
-                        Font: =Font.'Segoe UI'
-                        FontWeight: =FontWeight.Semibold
-                        Height: =24
-                        PaddingBottom: =0
-                        PaddingLeft: =0
-                        PaddingRight: =0
-                        PaddingTop: =0
-                        Size: =12
-                        Text: ="Wachtwoord"
-                        Width: =Parent.Width - 64
-                        X: =32
-                        Y: =282
-                  - txtPassword_2:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        BorderColor: =RGBA(224, 227, 231, 1)
-                        BorderThickness: =1
-                        Color: =RGBA(29, 29, 27, 1)
-                        Default: =""
-                        FocusedBorderColor: =RGBA(238, 127, 0, 1)
-                        FocusedBorderThickness: =2
-                        Font: =Font.'Segoe UI'
-                        Height: =48
-                        HintText: ="Voer je wachtwoord in"
-                        HoverBorderColor: =RGBA(160, 166, 174, 1)
-                        Mode: =If(varToonWachtwoord, TextMode.SingleLine, TextMode.Password)
-                        PaddingLeft: =10
-                        RadiusBottomLeft: =6
-                        RadiusBottomRight: =6
-                        RadiusTopLeft: =6
-                        RadiusTopRight: =6
-                        Size: =12
-                        Width: =Parent.Width - 64
-                        X: =32
-                        Y: =310
-                  - IconViewPassword_2:
-                      Control: Classic/Icon@2.5.0
-                      Properties:
-                        Color: =RGBA(0, 122, 194, 1)
-                        Height: =36
-                        HoverColor: =RGBA(238, 127, 0, 1)
-                        Icon: =If(varToonWachtwoord, Icon.Hide, Icon.View)
-                        OnSelect: =Set(varToonWachtwoord, !varToonWachtwoord)
-                        PaddingBottom: =8
-                        PaddingLeft: =8
-                        PaddingRight: =8
-                        PaddingTop: =8
-                        Width: =36
-                        X: =Parent.Width - 32 - 42
-                        Y: =316
-                  - btnLogin_2:
-                      Control: ModernButton@1.0.0
-                      Properties:
-                        BasePaletteColor: =RGBA(238, 127, 0, 1)
-                        Height: =52
-                        OnSelect: |-
-                          =Set(
-                              varGebruiker,
-                              LookUp(
-                                  CORE_GebruikersToegang,
-                                  GebruikerEmail = Trim(txtEmail_2.Text) And Wachtwoord = txtPassword_2.Text
-                              )
-                          );
-                          If(
-                              IsBlank(varGebruiker),
-                              Notify("E-mailadres of wachtwoord klopt niet, of je account heeft geen toegang.", NotificationType.Error),
-                              !varGebruiker.Actief,
-                              Notify("Je account is niet actief. Neem contact op met Springendal.", NotificationType.Error),
-                              Set(varIngelogd, true);
-                              Set(varRol, varGebruiker.Rol);
-                              // Rollen uit SharePoint vertalen naar de rollen van de beheerschermen
-                              Set(
-                                  gblRol,
-                                  Switch(
-                                      varGebruiker.Rol.Value,
-                                      "SPR_Beheer", "Beheerder",
-                                      "Relatiebeheer", "Relatiebeheerder",
-                                      "Klant"
-                                  )
-                              );
-                              Set(gblUserEmail, varGebruiker.GebruikerEmail);
-                              Set(gblUserNaam, varGebruiker.GebruikerNaam);
-                              Reset(txtPassword_2);
-                              Navigate(scrDashboard, ScreenTransition.Fade)
-                          )
-                        RadiusBottomLeft: =8
-                        RadiusBottomRight: =8
-                        RadiusTopLeft: =8
-                        RadiusTopRight: =8
-                        Text: ="Inloggen"
-                        Width: =Parent.Width - 64
-                        X: =32
-                        Y: =384
+                        Y: =224
                   - lblAccess_2:
                       Control: Label@2.5.1
                       Properties:
@@ -239,7 +116,7 @@ Screens:
                         PaddingRight: =0
                         PaddingTop: =0
                         Size: =11
-                        Text: ="Nog geen toegang? Neem contact op met Springendal."
+                        Text: ="Toegang nodig? Neem contact op met ICT en noem het account hierboven."
                         Width: =Parent.Width - 64
                         X: =32
-                        Y: =452
+                        Y: =268

@@ -10,11 +10,30 @@ App:
   Properties:
     Formulas: |+
       =// ======================================================================
-      //  SPRINGENDAL BEHEEROMGEVING — App.Formulas (versie 2, echte data)
-      //  Vervangt de vorige versie volledig. Rol komt uit Scr_Login (gblRol).
+      //  SPRINGENDAL BEHEEROMGEVING — App.Formulas (versie 3, inloggen met Microsoft-account)
+      //  Vervangt de vorige versie volledig. Rol komt uit gblRol hieronder.
       // ======================================================================
 
+      // Gebruiker en rol uit het Microsoft-account (User().Email). Geen eigen wachtwoord meer.
+      // De gbl-namen zijn gelijk gebleven, zodat de schermen niet hoeven te veranderen.
+      // Het zijn named formulas: alleen-lezen, nooit Set() gebruiken op deze namen.
+      // Zonder geldige rol start de app op Scr_Login; dat scherm is nu het "geen toegang"-scherm.
+      gblGebruiker = LookUp(CORE_GebruikersToegang, GebruikerEmail = Lower(User().Email));
+      gblRol = If(
+          IsBlank(gblGebruiker) || !gblGebruiker.Actief,
+          Blank(),
+          Switch(
+              gblGebruiker.Rol.Value,
+              "SPR_Beheer", "Beheerder",
+              "Relatiebeheer", "Relatiebeheerder",
+              Blank()    // Organisatie, Locatie, leeg of onbekend = geen toegang (klanten: klantenportaal)
+          )
+      );
+      gblUserEmail = Lower(User().Email);
+      gblUserNaam = Coalesce(gblGebruiker.GebruikerNaam, User().FullName);
+
       // Navigatie. Kolom Rollen: welke rollen het item zien (Beheerder, Relatiebeheerder, Klant, Operationeel).
+      // Klant en Operationeel krijgt nu niemand (zie gblRol); bewaard voor later (klantenportaal / rol Operationeel).
       nfNavBasis = Table(
           {ID: 1, Title: "Dashboard", Icon: "Dashboard", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: false, ParentID: -1, Rollen: "Beheerder;Relatiebeheerder;Klant;Operationeel"},
           {ID: 101, Title: "Relatiebeheer", Icon: "", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: true, ParentID: -1, Rollen: "Beheerder;Relatiebeheerder;Klant;Operationeel"},
@@ -76,6 +95,6 @@ App:
           {Name: "Box", SVG: "<svg viewBox='0 0 24 24' width='24' height='24' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='COLOR' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'/></svg>"}
       );
     OnStart: |-
-      =Set(varToonWachtwoord, false);
-      Set(varSidebarCollapsed, false);
+      =Set(varSidebarCollapsed, false);
+    StartScreen: =If(IsBlank(gblRol), Scr_Login, scrDashboard)
     Theme: =PowerAppsTheme
