@@ -1,0 +1,924 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  Scr_Rit:
+    Properties:
+      Fill: =RGBA(244, 245, 247, 1)
+      LoadingSpinnerColor: =RGBA(238, 127, 0, 1)
+      OnVisible: |-
+        =// Stops van de gekozen rit, op volgorde
+        ClearCollect(
+            colStops,
+            Sort(Filter(Transport_RitStops, Rit.Value = varRit.Title), StopVolgorde, SortOrder.Ascending)
+        );
+        // Leveringen van deze rit in de huidige week (blijven bewaard in SharePoint)
+        ClearCollect(
+            colGedaan,
+            Filter(Transport_Afmeldingen, RitID = varRit.ID, Jaar = Year(Today()), Weeknummer = ISOWeekNum(Today()))
+        );
+        // Verder waar je gebleven was: eerste stop die nog niet geleverd is
+        With(
+            {open: First(Filter(colStops As st, IsBlank(LookUp(colGedaan, StopID = st.ID))))},
+            Set(varStop, If(IsBlank(open.ID), First(colStops), open))
+        );
+        Set(varKlant, LookUp(KlantenLocaties, ID = varStop.Klant.Id))
+    Children:
+      - cntRootRt:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(244, 245, 247, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            Width: =Parent.Width
+          Children:
+            - conHeaderRt:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(0, 122, 194, 1)
+                  FillPortions: =0
+                  Height: =84
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =16
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingLeft: =16
+                  PaddingRight: =24
+                Children:
+                  - icnBackRt:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        Color: =RGBA(255, 255, 255, 1)
+                        Height: =56
+                        HoverColor: =RGBA(255, 220, 180, 1)
+                        Icon: =Icon.ArrowLeft
+                        OnSelect: =Navigate(Scr_RittenChoice, ScreenTransition.Fade)
+                        PaddingBottom: =14
+                        PaddingLeft: =14
+                        PaddingRight: =14
+                        PaddingTop: =14
+                        Width: =56
+                  - htmLogoRt:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: ="<span style='display:inline-block;background:#EE7F00;color:#fff;font:italic 700 18px Segoe UI,sans-serif;padding:6px 14px;border-radius:8px'>Springendal</span>"
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Width: =150
+                  - conHTRt:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =Parent.Height
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblHTitleRt:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(255, 255, 255, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =34
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =22
+                              Text: ="Rit " & varRit.Ritnummer & If(Text(varRit.Title) = Text(varRit.Ritnummer), "", "  ·  " & varRit.Title)
+                        - lblHSubRt:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(214, 232, 244, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =22
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Text: =varVestiging & "  ·  " & CountRows(colGedaan) & " van " & CountRows(colStops) & " stops geleverd deze week"
+                  - htmProgress:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        Height: =24
+                        HtmlText: ="<div style='background:rgba(255,255,255,0.25);border-radius:999px;height:10px;width:100%;margin-top:4px'><div style='background:#EE7F00;height:10px;border-radius:999px;width:" & If(CountRows(colStops) = 0, 0, Round(CountRows(colGedaan) / CountRows(colStops) * 100, 0)) & "%'></div></div>"
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Width: =220
+            - cntBodyRt:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =20
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =20
+                  PaddingLeft: =24
+                  PaddingRight: =24
+                  PaddingTop: =20
+                Children:
+                  - cntStopList:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(224, 227, 231, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        FillPortions: =0
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                        Width: =Parent.Width * 0.34
+                      Children:
+                        - lblStopListH:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(29, 29, 27, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =56
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =20
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =17
+                              Text: ="Stops  ·  " & CountRows(colGedaan) & " van " & CountRows(colStops) & " geleverd"
+                        - rctStopListH:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderStyle: =BorderStyle.None
+                              Fill: =RGBA(224, 227, 231, 1)
+                              Height: =1
+                              LayoutMinHeight: =1
+                              LayoutMinWidth: =16
+                              Width: =Parent.Width
+                        - Gallery3:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              Items: =colStops
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnSelect: |-
+                                =Set(varStop, ThisItem);
+                                Set(varKlant, LookUp(KlantenLocaties, ID = varStop.Klant.Id))
+                              TemplateFill: =If(ThisItem.ID = varStop.ID, RGBA(230, 242, 249, 1), RGBA(255, 255, 255, 1))
+                              TemplatePadding: =0
+                              TemplateSize: =80
+                            Children:
+                              - rctStopSel:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(238, 127, 0, 1)
+                                    Height: =Parent.TemplateHeight - 12
+                                    Visible: =ThisItem.ID = varStop.ID
+                                    Width: =6
+                                    Y: =6
+                              - htmStopNr:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =44
+                                    HtmlText: ="<div style='width:40px;height:40px;border-radius:50%;background:" & If(!IsBlank(LookUp(colGedaan, StopID = ThisItem.ID)), Switch(LookUp(colGedaan, StopID = ThisItem.ID).Status, "Te laat", "#DC2626", "Te vroeg", "#B7791F", "#16A34A"), If(ThisItem.ID = varStop.ID, "#EE7F00", "#007AC2")) & ";color:#fff;font:700 16px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center'>" & If(!IsBlank(LookUp(colGedaan, StopID = ThisItem.ID)), "✓", ThisItem.StopVolgorde) & "</div>"
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =44
+                                    X: =20
+                                    Y: =18
+                              - lblStopKlant:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =If(!IsBlank(LookUp(colGedaan, StopID = ThisItem.ID)), RGBA(95, 99, 104, 1), RGBA(29, 29, 27, 1))
+                                    Font: =Font.'Segoe UI'
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =28
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =17
+                                    Text: =ThisItem.Klant.Value
+                                    Width: =Parent.TemplateWidth - 94
+                                    X: =78
+                                    Y: =14
+                              - lblStopTitle:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =22
+                                    OnSelect: =Select(Parent)
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Text: =If(!IsBlank(LookUp(colGedaan, StopID = ThisItem.ID)), LookUp(colGedaan, StopID = ThisItem.ID).Status & " · " & Text(LookUp(colGedaan, StopID = ThisItem.ID).Afgemeld, "hh:mm"), ThisItem.Title)
+                                    Width: =Parent.TemplateWidth - 94
+                                    X: =78
+                                    Y: =42
+                              - rctStopLine:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(238, 240, 243, 1)
+                                    Height: =1
+                                    Width: =Parent.TemplateWidth - 32
+                                    X: =16
+                                    Y: =Parent.TemplateHeight - 1
+                  - cntStopDetail:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        BorderColor: =RGBA(224, 227, 231, 1)
+                        BorderThickness: =1
+                        DropShadow: =DropShadow.None
+                        Fill: =RGBA(255, 255, 255, 1)
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =24
+                        RadiusBottomLeft: =16
+                        RadiusBottomRight: =16
+                        RadiusTopLeft: =16
+                        RadiusTopRight: =16
+                      Children:
+                        - conDetHead:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =110
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =24
+                              PaddingRight: =24
+                            Children:
+                              - htmDetNr:
+                                  Control: HtmlViewer@2.1.0
+                                  Properties:
+                                    Height: =72
+                                    HtmlText: ="<div style='width:64px;height:64px;border-radius:50%;background:" & If(!IsBlank(LookUp(colGedaan, StopID = varStop.ID)), "#16A34A", "#EE7F00") & ";color:#fff;font:700 26px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center'>" & varStop.StopVolgorde & "</div>"
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Width: =72
+                              - conDetTitles:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Height: =Parent.Height
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutJustifyContent: =LayoutJustifyContent.Center
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblDetStep:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =If(!IsBlank(LookUp(colGedaan, StopID = varStop.ID)), RGBA(22, 163, 74, 1), RGBA(238, 127, 0, 1))
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =22
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: ="STOP " & CountRows(Filter(colStops, StopVolgorde <= varStop.StopVolgorde)) & " VAN " & CountRows(colStops) & If(!IsBlank(LookUp(colGedaan, StopID = varStop.ID)), "  ·  GELEVERD " & Upper(LookUp(colGedaan, StopID = varStop.ID).Status) & " OM " & Text(LookUp(colGedaan, StopID = varStop.ID).Afgemeld, "hh:mm"), "")
+                                    - Klantnaam:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =46
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =30
+                                          Text: =varStop.Klant.Value
+                                    - Label4:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          Height: =24
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =15
+                                          Text: =varStop.Title
+                        - rctDetH:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              BorderStyle: =BorderStyle.None
+                              Fill: =RGBA(224, 227, 231, 1)
+                              Height: =1
+                              LayoutMinHeight: =1
+                              LayoutMinWidth: =16
+                              Width: =Parent.Width
+                        - conFacts:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =92
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =24
+                              PaddingRight: =24
+                            Children:
+                              - conFact0:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(244, 245, 247, 1)
+                                    Height: =92
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =2
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =8
+                                    PaddingTop: =10
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                  Children:
+                                    - lblFactL0:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =10
+                                          Text: ="LEVERTIJD"
+                                          Wrap: =false
+                                    - lblFactV0:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: |-
+                                            =If(IsBlank(varKlant.LeverVanaf) && IsBlank(varKlant.LeverTot), RGBA(95, 99, 104, 1), If(!IsBlank(LookUp(colGedaan, StopID = varStop.ID)), RGBA(29, 29, 27, 1), Switch(With(
+                                                {
+                                                    nu: Time(Hour(Now()), Minute(Now()), 0),
+                                                    van: If(IsBlank(Trim(varKlant.LeverVanaf)), Blank(), IfError(Time(Value(Left(Trim(varKlant.LeverVanaf), 2)), Value(Right(Trim(varKlant.LeverVanaf), 2)), 0), Blank())),
+                                                    tot: If(IsBlank(Trim(varKlant.LeverTot)), Blank(), IfError(Time(Value(Left(Trim(varKlant.LeverTot), 2)), Value(Right(Trim(varKlant.LeverTot), 2)), 0), Blank()))
+                                                },
+                                                If(
+                                                    IsBlank(van) && IsBlank(tot), "Geen venster",
+                                                    !IsBlank(van) && nu < van, "Te vroeg",
+                                                    !IsBlank(tot) && nu > tot, "Te laat",
+                                                    "Op tijd"
+                                                )
+                                            ), "Te laat", RGBA(220, 38, 38, 1), "Te vroeg", RGBA(183, 121, 31, 1), RGBA(29, 29, 27, 1))))
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =50
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          LineHeight: =1.15
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =15
+                                          Text: =If(IsBlank(varKlant.LeverVanaf) && IsBlank(varKlant.LeverTot), "Geen venster", Coalesce(varKlant.LeverVanaf, "…") & " – " & Coalesce(varKlant.LeverTot, "…"))
+                                          VerticalAlign: =VerticalAlign.Top
+                              - conFact1:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(244, 245, 247, 1)
+                                    Height: =92
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =2
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =8
+                                    PaddingTop: =10
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                  Children:
+                                    - lblFactL1:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =10
+                                          Text: ="PLAATS"
+                                          Wrap: =false
+                                    - lblFactV1:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =50
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          LineHeight: =1.15
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =15
+                                          Text: =Coalesce(varKlant.field_2, "—")
+                                          VerticalAlign: =VerticalAlign.Top
+                              - conFact2:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(244, 245, 247, 1)
+                                    Height: =92
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =2
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =8
+                                    PaddingTop: =10
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                  Children:
+                                    - lblFactL2:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =10
+                                          Text: ="ORGANISATIE"
+                                          Wrap: =false
+                                    - lblFactV2:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =50
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          LineHeight: =1.15
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =15
+                                          Text: =Coalesce(varKlant.OrganisatieLookup.Value, varKlant.field_3, "—")
+                                          VerticalAlign: =VerticalAlign.Top
+                              - conFact3:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(244, 245, 247, 1)
+                                    Height: =92
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =2
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =8
+                                    PaddingTop: =10
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                  Children:
+                                    - lblFactL3:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =10
+                                          Text: ="RELATIEBEHEERDER"
+                                          Wrap: =false
+                                    - lblFactV3:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =50
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          LineHeight: =1.15
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =15
+                                          Text: =Coalesce(LookUp(Organisaties, ID = varKlant.OrganisatieLookup.Id).RelatieBeheerder.DisplayName, "—")
+                                          VerticalAlign: =VerticalAlign.Top
+                              - conFact4:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(244, 245, 247, 1)
+                                    Height: =92
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =2
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =12
+                                    PaddingRight: =8
+                                    PaddingTop: =10
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                  Children:
+                                    - lblFactL4:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =18
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =10
+                                          Text: ="LOCATIECODE"
+                                          Wrap: =false
+                                    - lblFactV4:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =50
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          LineHeight: =1.15
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =15
+                                          Text: =Coalesce(varKlant.Title, "—")
+                                          VerticalAlign: =VerticalAlign.Top
+                        - conOpmWrap:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =24
+                              PaddingRight: =24
+                            Children:
+                              - conOpmerking:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    BorderColor: =If(IsBlank(Trim(PlainText(varKlant.Transportopmerking))), RGBA(224, 227, 231, 1), RGBA(238, 127, 0, 1))
+                                    BorderThickness: =If(IsBlank(Trim(PlainText(varKlant.Transportopmerking))), 1, 2)
+                                    DropShadow: =DropShadow.None
+                                    Fill: =If(IsBlank(Trim(PlainText(varKlant.Transportopmerking))), RGBA(244, 245, 247, 1), RGBA(255, 247, 237, 1))
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =6
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =14
+                                    PaddingLeft: =18
+                                    PaddingRight: =18
+                                    PaddingTop: =14
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                  Children:
+                                    - lblOpmTitel:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =If(IsBlank(Trim(PlainText(varKlant.Transportopmerking))), RGBA(95, 99, 104, 1), RGBA(180, 95, 0, 1))
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Bold
+                                          Height: =22
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: ="TRANSPORTOPMERKING"
+                                    - lblOpmTekst:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Stretch
+                                          Color: =If(IsBlank(Trim(PlainText(varKlant.Transportopmerking))), RGBA(95, 99, 104, 1), RGBA(29, 29, 27, 1))
+                                          FillPortions: =1
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =If(IsBlank(Trim(PlainText(varKlant.Transportopmerking))), FontWeight.Normal, FontWeight.Semibold)
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          LineHeight: =1.4
+                                          Overflow: =Overflow.Scroll
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =20
+                                          Text: =If(IsBlank(Trim(PlainText(varKlant.Transportopmerking))), "Geen opmerking voor deze locatie.", Trim(Substitute(Substitute(Substitute(Substitute(PlainText(varKlant.Transportopmerking), Char(13), ""), Char(10) & Char(10), "¶"), Char(10), " "), "¶", Char(10) & Char(10))))
+                                          VerticalAlign: =VerticalAlign.Top
+                        - conStepBtns:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =68
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =12
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =24
+                              PaddingRight: =24
+                            Children:
+                              - btnNavigeer:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderThickness: =0
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    Fill: =RGBA(0, 122, 194, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =68
+                                    HoverBorderColor: =RGBA(0, 0, 0, 0)
+                                    HoverColor: =RGBA(255, 255, 255, 1)
+                                    HoverFill: =ColorFade(RGBA(0, 122, 194, 1), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: =Launch("https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=" & EncodeUrl(Coalesce(varKlant.field_1, varStop.Klant.Value) & " " & Coalesce(varKlant.field_2, "")))
+                                    PressedBorderColor: =RGBA(0, 0, 0, 0)
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =ColorFade(RGBA(0, 122, 194, 1), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Size: =20
+                                    Text: ="Start navigatie"
+                                    Width: =260
+                              - btnPrev:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =RGBA(224, 227, 231, 1)
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    DisplayMode: =If(IsBlank(Last(Filter(colStops, StopVolgorde < varStop.StopVolgorde))), DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =68
+                                    HoverBorderColor: =RGBA(224, 227, 231, 1)
+                                    HoverColor: =RGBA(29, 29, 27, 1)
+                                    HoverFill: =ColorFade(RGBA(255, 255, 255, 1), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =Set(varStop, Last(Filter(colStops, StopVolgorde < varStop.StopVolgorde)));
+                                      Set(varKlant, LookUp(KlantenLocaties, ID = varStop.Klant.Id))
+                                    PressedBorderColor: =RGBA(224, 227, 231, 1)
+                                    PressedColor: =RGBA(29, 29, 27, 1)
+                                    PressedFill: =ColorFade(RGBA(255, 255, 255, 1), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Size: =24
+                                    Text: ="←"
+                                    Width: =80
+                              - btnDone:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    BorderThickness: =0
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    Fill: =If(!IsBlank(LookUp(colGedaan, StopID = varStop.ID)), RGBA(22, 163, 74, 1), RGBA(238, 127, 0, 1))
+                                    FillPortions: =1
+                                    Font: =Font.'Segoe UI'
+                                    Height: =68
+                                    HoverBorderColor: =RGBA(0, 0, 0, 0)
+                                    HoverColor: =RGBA(255, 255, 255, 1)
+                                    HoverFill: =ColorFade(If(!IsBlank(LookUp(colGedaan, StopID = varStop.ID)), RGBA(22, 163, 74, 1), RGBA(238, 127, 0, 1)), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =If(
+                                          !IsBlank(LookUp(colGedaan, StopID = varStop.ID)),
+                                          // Ongedaan maken: levering verwijderen
+                                          IfError(
+                                              Remove(Transport_Afmeldingen, LookUp(Transport_Afmeldingen, ID = LookUp(colGedaan, StopID = varStop.ID).ID)),
+                                              Notify("Ongedaan maken is mislukt: " & FirstError.Message, NotificationType.Error),
+                                              RemoveIf(colGedaan, StopID = varStop.ID)
+                                          ),
+                                          // Geleverd: opslaan in SharePoint met status t.o.v. het tijdvenster
+                                          IfError(
+                                              Collect(
+                                                  colGedaan,
+                                                  Patch(
+                                                      Transport_Afmeldingen,
+                                                      Defaults(Transport_Afmeldingen),
+                                                      {
+                                                          Title: varRit.Ritnummer & " · stop " & varStop.StopVolgorde & " · week " & ISOWeekNum(Today()),
+                                                          RitID: varRit.ID,
+                                                          RitNummer: Text(varRit.Ritnummer),
+                                                          StopID: varStop.ID,
+                                                          StopVolgorde: varStop.StopVolgorde,
+                                                          LocatieID: varStop.Klant.Id,
+                                                          LocatieNaam: varStop.Klant.Value,
+                                                          Vestiging: varVestiging,
+                                                          Afgemeld: Now(),
+                                                          Weeknummer: ISOWeekNum(Today()),
+                                                          Jaar: Year(Today()),
+                                                          LeverVenster: Coalesce(varKlant.LeverVanaf, "") & "-" & Coalesce(varKlant.LeverTot, ""),
+                                                          Status: With(
+                                                              {
+                                                                  nu: Time(Hour(Now()), Minute(Now()), 0),
+                                                                  van: If(IsBlank(Trim(varKlant.LeverVanaf)), Blank(), IfError(Time(Value(Left(Trim(varKlant.LeverVanaf), 2)), Value(Right(Trim(varKlant.LeverVanaf), 2)), 0), Blank())),
+                                                                  tot: If(IsBlank(Trim(varKlant.LeverTot)), Blank(), IfError(Time(Value(Left(Trim(varKlant.LeverTot), 2)), Value(Right(Trim(varKlant.LeverTot), 2)), 0), Blank()))
+                                                              },
+                                                              If(
+                                                                  IsBlank(van) && IsBlank(tot), "Geen venster",
+                                                                  !IsBlank(van) && nu < van, "Te vroeg",
+                                                                  !IsBlank(tot) && nu > tot, "Te laat",
+                                                                  "Op tijd"
+                                                              )
+                                                          )
+                                                      }
+                                                  )
+                                              ),
+                                              Notify("Opslaan is mislukt (geen verbinding?): " & FirstError.Message, NotificationType.Error),
+                                              If(IsBlank(First(Filter(colStops, StopVolgorde > varStop.StopVolgorde))), Notify("Alle stops van deze rit zijn geleverd. Goede rit terug!", NotificationType.Success), Set(varStop, First(Filter(colStops, StopVolgorde > varStop.StopVolgorde))); Set(varKlant, LookUp(KlantenLocaties, ID = varStop.Klant.Id)))
+                                          )
+                                      )
+                                    PressedBorderColor: =RGBA(0, 0, 0, 0)
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =ColorFade(If(!IsBlank(LookUp(colGedaan, StopID = varStop.ID)), RGBA(22, 163, 74, 1), RGBA(238, 127, 0, 1)), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Size: =20
+                                    Text: =If(!IsBlank(LookUp(colGedaan, StopID = varStop.ID)), "Geleverd · ongedaan maken", If(IsBlank(First(Filter(colStops, StopVolgorde > varStop.StopVolgorde))), "Laatste stop geleverd ✓", "Geleverd · volgende stop"))
+                              - btnNext:
+                                  Control: Classic/Button@2.2.0
+                                  Properties:
+                                    BorderColor: =RGBA(224, 227, 231, 1)
+                                    Color: =RGBA(29, 29, 27, 1)
+                                    DisabledBorderColor: =RGBA(224, 227, 231, 1)
+                                    DisabledColor: =RGBA(150, 155, 160, 1)
+                                    DisabledFill: =RGBA(224, 227, 231, 1)
+                                    DisplayMode: =If(IsBlank(First(Filter(colStops, StopVolgorde > varStop.StopVolgorde))), DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =RGBA(255, 255, 255, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =68
+                                    HoverBorderColor: =RGBA(224, 227, 231, 1)
+                                    HoverColor: =RGBA(29, 29, 27, 1)
+                                    HoverFill: =ColorFade(RGBA(255, 255, 255, 1), -10%)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =Set(varStop, First(Filter(colStops, StopVolgorde > varStop.StopVolgorde)));
+                                      Set(varKlant, LookUp(KlantenLocaties, ID = varStop.Klant.Id))
+                                    PressedBorderColor: =RGBA(224, 227, 231, 1)
+                                    PressedColor: =RGBA(29, 29, 27, 1)
+                                    PressedFill: =ColorFade(RGBA(255, 255, 255, 1), -20%)
+                                    RadiusBottomLeft: =12
+                                    RadiusBottomRight: =12
+                                    RadiusTopLeft: =12
+                                    RadiusTopRight: =12
+                                    Size: =24
+                                    Text: ="→"
+                                    Width: =80
