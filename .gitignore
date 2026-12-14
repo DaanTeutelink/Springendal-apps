@@ -1,0 +1,11 @@
+# .msapp-bestanden kunnen ingesloten data, afbeeldingen en verbindingsinfo bevatten: nooit in git
+*.msapp
+_import/*
+!_import/LEESMIJ.md
+
+# Lokaal en tijdelijk
+*.log
+.vscode/
+__pycache__/
+.DS_Store
+Thumbs.db
