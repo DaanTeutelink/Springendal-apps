@@ -1,29 +1,17 @@
-# Plakken: stap 2 — kolom Wachtwoord is weg
+# Plakken: rol Operationeel koppelen
 
-De kolom `Wachtwoord` is uit `CORE_GebruikersToegang` verwijderd. De app haalde die kolom nog weg met
-`DropColumns(...)`; nu de kolom niet meer bestaat, geeft dat een fout. Op 8 plekken verandert:
+Keuze `Operationeel` is toegevoegd aan kolom `Rol` in `CORE_GebruikersToegang`.
+In **App → Formulas** komt in de `Switch` van `gblRol` één regel bij:
 
 ```
-DropColumns(CORE_GebruikersToegang, Wachtwoord)
-```
-in
-```
-CORE_GebruikersToegang
+"Operationeel", "Operationeel",
 ```
 
-| Scherm | Control | Eigenschap |
-|---|---|---|
-| scrDashboard | scrDashboard (het scherm zelf) | OnVisible |
-| scrDashboard | icnRefreshDb | OnSelect |
-| scrGebruikers | scrGebruikers (het scherm zelf) | OnVisible |
-| scrGebruikers | icnRefreshGeb | OnSelect |
-| scrGebruikers | btnPSaveGeb | OnSelect |
-| scrOrganisatieDetail | scrOrganisatieDetail (het scherm zelf) | OnVisible |
-| scrOrganisaties | scrOrganisaties (het scherm zelf) | OnVisible |
-| scrOrganisaties | icnRefreshOrg | OnSelect |
+direct onder `"Relatiebeheer", "Relatiebeheerder",`. Of plak het hele bestand `App.Formulas.fx` in App → Formulas.
 
-**Tip:** de App checker (stethoscoop rechtsboven) toont deze 8 plekken als fout. Klik er een aan,
-pas de tekst aan in de formulebalk (of gebruik daar *Find and replace*), en ga door naar de volgende.
+Let op: de tekst moet **precies** gelijk zijn aan de keuze in SharePoint (hoofdletter O).
 
-Daarna: publiceren en testen (dashboard laadt, Gebruikers & toegang toont gebruikers, opslaan werkt).
-Stap 1 (inloggen) staat in de geschiedenis van `main`.
+**Wat Operationeel ziet:** Dashboard, Leveringen en VAW-registraties (alleen bekijken).
+
+**Testen:** zet een testgebruiker (of tijdelijk jezelf) op rol Operationeel, publiceer, open de app:
+begroeting toont "· Operationeel" en het menu toont alleen die drie onderdelen.
