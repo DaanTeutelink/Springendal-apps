@@ -21,7 +21,7 @@ Screens:
         If(IsEmpty(colOrganisaties), ClearCollect(colOrganisaties, Organisaties));
         If(IsEmpty(colLocaties), ClearCollect(colLocaties, KlantenLocaties));
         If(IsEmpty(colAfdelingen), ClearCollect(colAfdelingen, KlantAfdelingen));
-        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord)));
+        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, CORE_GebruikersToegang));
         If(IsBlank(gblOrgID), Set(gblOrgID, First(colOrganisaties).ID));
         UpdateContext({locTab: "loc"});
     Children:

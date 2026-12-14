@@ -21,7 +21,7 @@ Screens:
         If(IsEmpty(colOrganisaties), ClearCollect(colOrganisaties, Organisaties));
         If(IsEmpty(colLocaties), ClearCollect(colLocaties, KlantenLocaties));
         If(IsEmpty(colAfdelingen), ClearCollect(colAfdelingen, KlantAfdelingen));
-        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord)));
+        If(IsEmpty(colGebruikers), ClearCollect(colGebruikers, CORE_GebruikersToegang));
     Children:
       - cntRootDb:
           Control: GroupContainer@1.5.0
@@ -121,7 +121,7 @@ Screens:
                           =ClearCollect(colOrganisaties, Organisaties);
                           ClearCollect(colLocaties, KlantenLocaties);
                           ClearCollect(colAfdelingen, KlantAfdelingen);
-                          ClearCollect(colGebruikers, DropColumns(CORE_GebruikersToegang, Wachtwoord));
+                          ClearCollect(colGebruikers, CORE_GebruikersToegang);
                           Notify("Gegevens vernieuwd", NotificationType.Success)
                         PaddingBottom: =8
                         PaddingLeft: =8
