@@ -29,9 +29,9 @@ en meld per stop af wanneer de levering geleverd is.
 Statische voorbeeldbron (kan waarschijnlijk weg): CustomGallerySample.
 
 ## Bevindingen (analyse 2026-12-14)
-1. **Organisaties staat niet in de rechtentabel voor SPR Chauffeurs.** De app leest de relatiebeheerder
-   uit Organisaties. Met een eigen chauffeursaccount blijft dat veld leeg zodra Leden/Bezoekers weg
-   zijn (stap 6). Keuze eigenaar: veld weghalen, of SPR Chauffeurs leesrecht op Organisaties geven.
+1. **Relatiebeheerder blijft in de app** (keuze eigenaar 2026-12-14). De app leest die naam uit
+   Organisaties, dus SPR Chauffeurs krijgt daar **Lezen**. Organisaties bevat alleen naam, ID,
+   relatiebeheerder en status: geen gevoelige kolommen.
 2. **De app schrijft niet in Transport_Ritten en Transport_RitStops.** De tabel geeft SPR Chauffeurs daar
    Bijdragen. Lezen is genoeg (minste rechten).
 3. **Transport_Afmeldingen: Bijdragen is nodig**, ook voor verwijderen (knop "ongedaan maken").
