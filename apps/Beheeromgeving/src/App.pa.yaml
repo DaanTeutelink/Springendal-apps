@@ -26,6 +26,7 @@ App:
               gblGebruiker.Rol.Value,
               "SPR_Beheer", "Beheerder",
               "Relatiebeheer", "Relatiebeheerder",
+              "Operationeel", "Operationeel",
               Blank()    // Organisatie, Locatie, leeg of onbekend = geen toegang (klanten: klantenportaal)
           )
       );
@@ -33,7 +34,7 @@ App:
       gblUserNaam = Coalesce(gblGebruiker.GebruikerNaam, User().FullName);
 
       // Navigatie. Kolom Rollen: welke rollen het item zien (Beheerder, Relatiebeheerder, Klant, Operationeel).
-      // Klant en Operationeel krijgt nu niemand (zie gblRol); bewaard voor later (klantenportaal / rol Operationeel).
+      // Klant krijgt nu niemand (zie gblRol); bewaard voor later (klantenportaal).
       nfNavBasis = Table(
           {ID: 1, Title: "Dashboard", Icon: "Dashboard", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: false, ParentID: -1, Rollen: "Beheerder;Relatiebeheerder;Klant;Operationeel"},
           {ID: 101, Title: "Relatiebeheer", Icon: "", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: true, ParentID: -1, Rollen: "Beheerder;Relatiebeheerder;Klant;Operationeel"},
