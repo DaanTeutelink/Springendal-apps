@@ -27,4 +27,8 @@ Extra Bestellingen · Extra te bestellen artikelen · ExtraBestellingRegels ·
 VAW_Artikelen · VAW_Werkplekken · VAW_Registraties ·
 Transport_Ritten · Transport_RitStops · Transport_Afmeldingen
 
+Let op: de lijst `VAW_Werkplekken` heet sinds 2026-12-15 **`CORE_Werkplekken`** (alleen de titel is gewijzigd;
+URL en lijst-ID zijn gelijk). In de app heet de databron nog `VAW_Werkplekken` tot de databronnen in Studio
+worden vernieuwd. De app gebruikt deze bron nu niet in formules.
+
 Statische voorbeeldbronnen (kunnen waarschijnlijk weg): CustomGallerySample, ComboBoxSample, DropDownSample.
