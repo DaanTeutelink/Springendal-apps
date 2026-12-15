@@ -49,7 +49,9 @@ App:
           {ID: 16, Title: "Extra artikelen", Icon: "Package", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: false, ParentID: -1, Rollen: "Beheerder"},
           {ID: 17, Title: "Bestellingen", Icon: "Ticket", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: false, ParentID: -1, Rollen: "Beheerder;Relatiebeheerder"},
           {ID: 105, Title: "Beheer", Icon: "", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: true, ParentID: -1, Rollen: "Beheerder;Relatiebeheerder;Klant;Operationeel"},
-          {ID: 14, Title: "Gebruikers & toegang", Icon: "Shield", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: false, ParentID: -1, Rollen: "Beheerder"}
+          {ID: 14, Title: "Gebruikers & toegang", Icon: "Shield", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: false, ParentID: -1, Rollen: "Beheerder"},
+          {ID: 18, Title: "IT-meldingen", Icon: "Monitor", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: false, ParentID: -1, Rollen: "Beheerder"},
+          {ID: 19, Title: "Werkplekken", Icon: "MapPin", Letter: "", Badge: 0, BadgeColor: RGBA(0, 0, 0, 0), BadgeDot: false, IsSection: false, ParentID: -1, Rollen: "Beheerder"}
       );
 
       nfNavIcons = Table(
