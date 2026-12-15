@@ -74,9 +74,14 @@ plus `Created`. Keuzekolommen worden gelezen en geschreven als `.Value`.
 ### TE VERIFIËREN in Studio
 - Databronnaam voor de werkplekken (`VAW_Werkplekken` of `CORE_Werkplekken`, zie stap 3). In de repo staat de bron nergens in `src/`: de naam komt uit de README-export.
 - Delegatie: `Filter(IT_Meldingen, Status.Value = "...")`, `Created >= DateAdd(...)` en `Filter(VAW_Werkplekken, Actief = true)` horen delegeerbaar te zijn. Het filter op de lookup `Werkplek.Id = ...` (eerdere meldingen per werkplek) is **niet zeker**; zie je een blauwe waarschuwing, dan is de terugval: eerst op `Status` filteren en de werkplek lokaal filteren (past bij < 5000 meldingen). `Filter(VAW_Werkplekken, ID > 0)` (alle plekken, alleen bij "Ook inactieve") is bewust: de lijst is klein.
-- Gegevensrijlimiet: `ClearCollect` haalt maximaal de ingestelde limiet (standaard 500) op. Bij meer open meldingen: limiet naar 2000 of strakker filteren.
+- Gegevensrijlimiet: `ClearCollect` haalt maximaal de ingestelde limiet (standaard 500) op. `scrITMeldingen` toont een waarschuwing (Notify) als de lijst 500 rijen bereikt; staat de limiet anders ingesteld, pas dan het getal 500 in de formules aan. Bij meer meldingen: limiet naar 2000 of strakker filteren.
+- Aanbeveling: zet in SharePoint een **index op `Created`** van `IT_Meldingen`, voor het filter "Alle" (laatste 12 maanden) bij een groeiende lijst.
+- `colWerkplekken` bevat **alle** plekken (`ID > 0`, de lijst is klein) zodat lookups ook inactieve plekken tonen; alleen de werkplek-keuzelijst toont de actieve.
+- Eerdere meldingen per werkplek: filter alleen op `Werkplek.Id`, de 6 nieuwste worden opgehaald en de eigen melding wordt lokaal verwijderd (geen `ID <>` in de bronfilter).
+- Gemengde tabeltypen in `Ungroup(Table({G: ["Open"]}, {G: Choices(...)}, ...), G)` (status- en categoriefilter in `scrITMeldingen`, vestigingsfilter in `scrWerkplekken`): controleer of dit zonder fout werkt. Zo niet, bouw de lijst met `Table({Value: "Open"}, ...)` en `Choices()` via `Ungroup`/`Collect`.
+- Uniekheidscontrole code in `scrWerkplekken`: `LookUp(VAW_Werkplekken, WerkplekCode = x && ID <> wpSelID)` kan een delegatiewaarschuwing geven. Dat is hier geen probleem: de lijst heeft enkele tientallen plekken, ver onder de limiet, en SharePoint dwingt uniek ook zelf af (instelling "Unieke waarden" op `WerkplekCode`).
 - Filter in de status-keuzelijst "Alle" toont alleen de laatste 12 maanden (bewust, design §5).
-- Schrijven naar een keuzekolom met `{Value: "..."}` en leegmaken van `DatumOpgelost` met `Blank()`.
+- Schrijven naar een keuzekolom met `{Value: "..."}` en leegmaken van `DatumOpgelost` met `Blank()`. Wordt `DatumOpgelost` bij Heropenen niet leeg, controleer dan de app-instelling "Foutbeheer op formuleniveau" (Instellingen > Updates) en de foutmelding.
 - Boolean-filter `Actief = true` op een Ja/Nee-kolom van SharePoint.
 - Weergave van de dropdowns met `Items.Value` (zelfde patroon als `scrGebruikers`).
 - KPI "Open IT-meldingen" op `scrDashboard` is **niet** gebouwd (design: "mag").
