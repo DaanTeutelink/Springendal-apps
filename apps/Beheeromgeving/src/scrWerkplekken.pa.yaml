@@ -1,0 +1,1226 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrWerkplekken:
+    Properties:
+      Fill: =RGBA(244, 245, 247, 1)
+      LoadingSpinnerColor: =RGBA(238, 127, 0, 1)
+      OnVisible: |-
+        =// Werkplekken — beheer van de werkplekkenlijst. In de app heet de bron nog VAW_Werkplekken (SharePoint: CORE_Werkplekken). Alleen Beheerder.
+        Set(_cmpNavSelID, 19);
+        If(IsBlank(_cmpNavIsExpanded), Set(_cmpNavIsExpanded, true));
+        If(IsBlank(varNavOpen), Set(varNavOpen, false));
+        If(true && varNavOpen, Set(varNavOpen, false));
+        If(IsBlank(gblOpenScreen), Set(gblOpenScreen, ""); Set(gblOpenID, If(false, 0)));
+        UpdateContext({wpFilterVestiging: "Alle", wpToonInactief: false, wpSelID: 0, wpNieuw: false, wpConfirm: false});
+        If(
+            Coalesce(gblRol, "") <> "Beheerder",
+            Navigate(scrDashboard, ScreenTransition.None),
+            ClearCollect(colWPLijst, Filter(VAW_Werkplekken, Actief = true))
+        )
+    Children:
+      - cntRootWP:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(244, 245, 247, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingLeft: =If(true, If(_cmpNavIsExpanded, 260, 64), 0)
+            Width: =Parent.Width
+          Children:
+            - conAppBarWP:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =If(false, 64, 72)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingLeft: =If(false, 8, 24)
+                  PaddingRight: =If(false, 12, 24)
+                Children:
+                  - icnMenuWP:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Menu openen"
+                        Color: =RGBA(29, 29, 27, 1)
+                        Height: =40
+                        HoverColor: =RGBA(238, 127, 0, 1)
+                        Icon: =Icon.Hamburger
+                        OnSelect: =Set(varNavOpen, true)
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        Visible: =false
+                        Width: =40
+                  - conTitlesWP:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =Parent.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblTitleWP:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(29, 29, 27, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =30
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =If(false, 17, 20)
+                              Text: ="Werkplekken"
+                              Wrap: =false
+                        - lblSubtitleWP:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(95, 99, 104, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                ="Beheer  ›  Werkplekken (SharePoint: CORE_Werkplekken)"
+                              Wrap: =false
+                  - icnRefreshWP:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Gegevens opnieuw laden"
+                        Color: =RGBA(95, 99, 104, 1)
+                        Height: =40
+                        HoverColor: =RGBA(238, 127, 0, 1)
+                        Icon: =Icon.Reload
+                        OnSelect: |-
+                          =ClearCollect(
+                              colWPLijst,
+                              If(
+                                  wpToonInactief,
+                                  Filter(VAW_Werkplekken, ID > 0),
+                                  Filter(VAW_Werkplekken, Actief = true)
+                              )
+                          );
+                          UpdateContext({wpSelID: 0, wpNieuw: false, wpConfirm: false});
+                          Notify("Gegevens vernieuwd", NotificationType.Success)
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        Tooltip: ="Gegevens opnieuw laden"
+                        Width: =40
+                  - btnNewWP:
+                      Control: ModernButton@1.0.0
+                      Properties:
+                        AccessibleLabel: ="Nieuwe werkplek"
+                        BasePaletteColor: =RGBA(238, 127, 0, 1)
+                        Height: =36
+                        Icon: ="Add"
+                        LayoutMinHeight: =16
+                        LayoutMinWidth: =16
+                        OnSelect: |-
+                          =UpdateContext({wpNieuw: true, wpSelID: 0, wpConfirm: false})
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Text: ="Nieuwe werkplek"
+                        Visible: =Coalesce(gblRol, "") = "Beheerder"
+                        Width: =200
+            - rctAppBarDivWP:
+                Control: Rectangle@2.3.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderStyle: =BorderStyle.None
+                  Fill: =RGBA(224, 227, 231, 1)
+                  Height: =1
+                  LayoutMinHeight: =1
+                  LayoutMinWidth: =16
+                  Width: =Parent.Width
+            - cntBodyWP:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =16
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =24
+                  PaddingLeft: =Max(24, (App.Width - If(_cmpNavIsExpanded, 260, 64) - 1720) / 2)
+                  PaddingRight: =Max(24, (App.Width - If(_cmpNavIsExpanded, 260, 64) - 1720) / 2)
+                  PaddingTop: =24
+                Children:
+                  - conToolbarWP:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - txtSearchWP:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              AccessibleLabel: ="Zoeken op naam of code"
+                              AlignInContainer: =AlignInContainer.Center
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              Color: =RGBA(29, 29, 27, 1)
+                              Default: =""
+                              DelayOutput: =true
+                              DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                              FocusedBorderColor: =RGBA(238, 127, 0, 1)
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HintText: ="Zoek naam of code (begint met)…"
+                              HoverBorderColor: =RGBA(160, 166, 174, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =10
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =12
+                              Width: =260
+                        - ddFilterVestWP:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AccessibleLabel: ="Filter op vestiging"
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              ChevronBackground: =RGBA(255, 255, 255, 1)
+                              ChevronFill: =RGBA(95, 99, 104, 1)
+                              Color: =RGBA(29, 29, 27, 1)
+                              Default: ="Alle"
+                              DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverFill: =RGBA(230, 242, 249, 1)
+                              Items: |-
+                                =Ungroup(Table({G: ["Alle"]}, {G: Choices(VAW_Werkplekken.Vestiging)}), G)
+                              Items.Value: =Value
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateContext({wpFilterVestiging: Self.Selected.Value})
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(238, 127, 0, 1)
+                              Size: =12
+                              Width: =170
+                        - ddToonInactiefWP:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AccessibleLabel: ="Toon actieve of ook inactieve werkplekken"
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              ChevronBackground: =RGBA(255, 255, 255, 1)
+                              ChevronFill: =RGBA(95, 99, 104, 1)
+                              Color: =RGBA(29, 29, 27, 1)
+                              Default: ="Alleen actieve"
+                              DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverFill: =RGBA(230, 242, 249, 1)
+                              Items: =["Alleen actieve", "Ook inactieve"]
+                              Items.Value: =Value
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateContext({wpToonInactief: Self.Selected.Value = "Ook inactieve", wpSelID: 0, wpNieuw: false});
+                                ClearCollect(
+                                    colWPLijst,
+                                    If(
+                                        Self.Selected.Value = "Ook inactieve",
+                                        Filter(VAW_Werkplekken, ID > 0),
+                                        Filter(VAW_Werkplekken, Actief = true)
+                                    )
+                                )
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(238, 127, 0, 1)
+                              Size: =12
+                              Width: =170
+                        - spcToolbarWP:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Height: =1
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                        - lblCountWP:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              AutoHeight: =true
+                              Color: =RGBA(95, 99, 104, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =12
+                              Text: =CountRows(galListWP.AllItems) & " werkplekken"
+                  - conContentWP:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - cntListWP:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                            Children:
+                              - conHeadListWP:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: ManualLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(249, 250, 251, 1)
+                                    FillPortions: =0
+                                    Height: =40
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblHList0WP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="WERKPLEK"
+                                          Width: =If(Parent.Width < 620, (Parent.Width - 64) * 0.62, (Parent.Width - 64) * 0.4) - 12
+                                          X: =If(Parent.Width < 620, (Parent.Width - 64) * 0.0, (Parent.Width - 64) * 0.0) + 16
+                                    - lblHList1WP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="CODE"
+                                          Visible: =Parent.Width >= 620
+                                          Width: =(Parent.Width - 64) * 0.18 - 12
+                                          X: =(Parent.Width - 64) * 0.4 + 16
+                                    - lblHList2WP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="VESTIGING"
+                                          Visible: =Parent.Width >= 620
+                                          Width: =(Parent.Width - 64) * 0.22 - 12
+                                          X: =(Parent.Width - 64) * 0.58 + 16
+                                    - lblHList3WP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="ACTIEF"
+                                          Width: =If(Parent.Width < 620, (Parent.Width - 64) * 0.38, (Parent.Width - 64) * 0.2) - 12
+                                          X: =If(Parent.Width < 620, (Parent.Width - 64) * 0.62, (Parent.Width - 64) * 0.8) + 16
+                              - rctHeadListWP:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(224, 227, 231, 1)
+                                    Height: =1
+                                    LayoutMinHeight: =1
+                                    LayoutMinWidth: =16
+                                    Width: =Parent.Width
+                              - galListWP:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    AccessibleLabel: ="Lijst met werkplekken"
+                                    Items: |-
+                                      =SortByColumns(
+                                          Filter(
+                                              AddColumns(colWPLijst, VestTxt, Coalesce(Vestiging.Value, "")),
+                                              wpFilterVestiging = "Alle" || VestTxt = wpFilterVestiging,
+                                              IsBlank(Trim(txtSearchWP.Text)) || StartsWith(Title, Trim(txtSearchWP.Text)) || StartsWith(WerkplekCode, Trim(txtSearchWP.Text))
+                                          ),
+                                          "VestTxt", SortOrder.Ascending,
+                                          "WerkplekCode", SortOrder.Ascending
+                                      )
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =UpdateContext({wpSelID: ThisItem.ID, wpNieuw: false, wpConfirm: false})
+                                    TemplateFill: =If(ThisItem.ID = wpSelID && !wpNieuw, RGBA(230, 242, 249, 1), RGBA(255, 255, 255, 1))
+                                    TemplatePadding: =0
+                                    TemplateSize: =60
+                                  Children:
+                                    - lblList0aWP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =22
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =ThisItem.Title
+                                          Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.62, (Parent.TemplateWidth - 64) * 0.4) - 12
+                                          Wrap: =false
+                                          X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.0, (Parent.TemplateWidth - 64) * 0.0) + 16
+                                          Y: =10
+                                    - lblList0bWP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          Height: =18
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: =Coalesce(ThisItem.Plaatsomschrijving, "")
+                                          Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.62, (Parent.TemplateWidth - 64) * 0.4) - 12
+                                          Wrap: =false
+                                          X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.0, (Parent.TemplateWidth - 64) * 0.0) + 16
+                                          Y: =32
+                                    - lblList1WP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          Height: =60
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =ThisItem.WerkplekCode
+                                          Visible: =Parent.TemplateWidth >= 620
+                                          Width: =(Parent.TemplateWidth - 64) * 0.18 - 12
+                                          Wrap: =false
+                                          X: =(Parent.TemplateWidth - 64) * 0.4 + 16
+                                    - lblList2WP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          Height: =60
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =ThisItem.VestTxt
+                                          Visible: =Parent.TemplateWidth >= 620
+                                          Width: =(Parent.TemplateWidth - 64) * 0.22 - 12
+                                          Wrap: =false
+                                          X: =(Parent.TemplateWidth - 64) * 0.58 + 16
+                                    - htmList3WP:
+                                        Control: HtmlViewer@2.1.0
+                                        Properties:
+                                          Height: =30
+                                          HtmlText: |-
+                                            =With(
+                                                {_s: If(ThisItem.Actief, "Actief", "Inactief")},
+                                                If(
+                                                    IsBlank(_s),
+                                                    "",
+                                                    "<div style='padding-top:4px'><span style='display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;background:" &
+                                                    Switch(_s, "Actief", "#E6F2F9", "Inactief", "#F3F4F6", "#F3F4F6") & ";color:" &
+                                                    Switch(_s, "Actief", "#00578A", "Inactief", "#4B5563", "#4B5563") & "'>" & _s & "</span></div>"
+                                                )
+                                            )
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.38, (Parent.TemplateWidth - 64) * 0.2) - 12
+                                          X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.62, (Parent.TemplateWidth - 64) * 0.8) + 16
+                                          Y: =15
+                                    - icnRowListWP:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          AccessibleLabel: ="Details openen"
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Height: =24
+                                          HoverColor: =RGBA(238, 127, 0, 1)
+                                          Icon: =Icon.ChevronRight
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =4
+                                          PaddingLeft: =4
+                                          PaddingRight: =4
+                                          PaddingTop: =4
+                                          Width: =24
+                                          X: =Parent.TemplateWidth - 52
+                                          Y: =18
+                                    - rctRowListWP:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          BorderStyle: =BorderStyle.None
+                                          Fill: =RGBA(238, 240, 243, 1)
+                                          Height: =1
+                                          Width: =Parent.TemplateWidth
+                                          Y: =Parent.TemplateHeight - 1
+                              - lblEmptyListWP:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Center
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =80
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Text: ="Geen werkplekken. Staat Actief bij bestaande plekken nog leeg? Kies dan Ook inactieve."
+                                    Visible: =CountRows(galListWP.AllItems) = 0
+                        - cntPanelWP:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Visible: =wpNieuw || (wpSelID > 0 && !IsBlank(LookUp(colWPLijst, ID = wpSelID)))
+                              Width: =Max(380, Min(440, Parent.Width * 0.38))
+                            Children:
+                              - conPHeadWP:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =56
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =16
+                                    PaddingRight: =8
+                                  Children:
+                                    - lblPTitleWP:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Center
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          FillPortions: =1
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =28
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =16
+                                          Text: =If(wpNieuw, "Nieuwe werkplek", Coalesce(LookUp(colWPLijst, ID = wpSelID).Title, "Details"))
+                                          Wrap: =false
+                                    - icnPCloseWP:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          AccessibleLabel: ="Paneel sluiten"
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Height: =36
+                                          HoverColor: =RGBA(238, 127, 0, 1)
+                                          Icon: =Icon.Cancel
+                                          OnSelect: |-
+                                            =UpdateContext({wpSelID: 0, wpNieuw: false, wpConfirm: false})
+                                          PaddingBottom: =8
+                                          PaddingLeft: =8
+                                          PaddingRight: =8
+                                          PaddingTop: =8
+                                          Tooltip: ="Paneel sluiten"
+                                          Width: =36
+                              - rctPDiv1WP:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(224, 227, 231, 1)
+                                    Height: =1
+                                    LayoutMinHeight: =1
+                                    LayoutMinWidth: =16
+                                    Width: =Parent.Width
+                              - cntPBodyWP:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =12
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    LayoutOverflowY: =LayoutOverflow.Scroll
+                                    PaddingBottom: =16
+                                    PaddingLeft: =16
+                                    PaddingRight: =16
+                                    PaddingTop: =16
+                                  Children:
+                                    - grpFTitle:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =60
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblFTitle:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Naam *"
+                                          - txtFTitleWP:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                AccessibleLabel: ="Naam van de werkplek"
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                BorderColor: =RGBA(224, 227, 231, 1)
+                                                BorderThickness: =1
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Default: =If(wpNieuw, "", LookUp(colWPLijst, ID = wpSelID).Title)
+                                                DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                                                FocusedBorderColor: =RGBA(238, 127, 0, 1)
+                                                FocusedBorderThickness: =2
+                                                Font: =Font.'Segoe UI'
+                                                Height: =36
+                                                HoverBorderColor: =RGBA(160, 166, 174, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                MaxLength: =255
+                                                PaddingLeft: =10
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =12
+                                    - grpFCode:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =60
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblFCode:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Werkplekcode * (bijv. OOT-01)"
+                                          - txtFCodeWP:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                AccessibleLabel: ="Werkplekcode, hoofdletters, cijfers en streepjes, maximaal 20 tekens"
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                BorderColor: =RGBA(224, 227, 231, 1)
+                                                BorderThickness: =1
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Default: =If(wpNieuw, "", LookUp(colWPLijst, ID = wpSelID).WerkplekCode)
+                                                DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                                                FocusedBorderColor: =RGBA(238, 127, 0, 1)
+                                                FocusedBorderThickness: =2
+                                                Font: =Font.'Segoe UI'
+                                                Height: =36
+                                                HintText: ="OOT-01"
+                                                HoverBorderColor: =RGBA(160, 166, 174, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                MaxLength: =20
+                                                PaddingLeft: =10
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =12
+                                    - grpFVest:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =60
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblFVest:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Vestiging *"
+                                          - ddFVestWP:
+                                              Control: Classic/DropDown@2.3.1
+                                              Properties:
+                                                AccessibleLabel: ="Vestiging"
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                BorderColor: =RGBA(224, 227, 231, 1)
+                                                BorderThickness: =1
+                                                ChevronBackground: =RGBA(255, 255, 255, 1)
+                                                ChevronFill: =RGBA(95, 99, 104, 1)
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Default: =If(wpNieuw, "", LookUp(colWPLijst, ID = wpSelID).Vestiging.Value)
+                                                DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                                                Font: =Font.'Segoe UI'
+                                                Height: =36
+                                                HoverFill: =RGBA(230, 242, 249, 1)
+                                                Items: =Choices(VAW_Werkplekken.Vestiging)
+                                                Items.Value: =Value
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                SelectionColor: =RGBA(255, 255, 255, 1)
+                                                SelectionFill: =RGBA(238, 127, 0, 1)
+                                                Size: =12
+                                    - grpFActief:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =60
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblFActief:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Actief"
+                                          - ddFActiefWP:
+                                              Control: Classic/DropDown@2.3.1
+                                              Properties:
+                                                AccessibleLabel: ="Actief ja of nee"
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                BorderColor: =RGBA(224, 227, 231, 1)
+                                                BorderThickness: =1
+                                                ChevronBackground: =RGBA(255, 255, 255, 1)
+                                                ChevronFill: =RGBA(95, 99, 104, 1)
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Default: =If(wpNieuw, "Ja", If(LookUp(colWPLijst, ID = wpSelID).Actief, "Ja", "Nee"))
+                                                DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                                                Font: =Font.'Segoe UI'
+                                                Height: =36
+                                                HoverFill: =RGBA(230, 242, 249, 1)
+                                                Items: =["Ja", "Nee"]
+                                                Items.Value: =Value
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                SelectionColor: =RGBA(255, 255, 255, 1)
+                                                SelectionFill: =RGBA(238, 127, 0, 1)
+                                                Size: =12
+                                    - grpFPlaats:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =60
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblFPlaats:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Plaatsomschrijving"
+                                          - txtFPlaatsWP:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                AccessibleLabel: ="Plaatsomschrijving, maximaal 100 tekens"
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                BorderColor: =RGBA(224, 227, 231, 1)
+                                                BorderThickness: =1
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Default: =If(wpNieuw, "", LookUp(colWPLijst, ID = wpSelID).Plaatsomschrijving)
+                                                DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                                                FocusedBorderColor: =RGBA(238, 127, 0, 1)
+                                                FocusedBorderThickness: =2
+                                                Font: =Font.'Segoe UI'
+                                                Height: =36
+                                                HintText: ="Bijv. naast de inpaklijn. Geen namen."
+                                                HoverBorderColor: =RGBA(160, 166, 174, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                MaxLength: =100
+                                                PaddingLeft: =10
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =12
+                                    - lblHintWP:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AutoHeight: =true
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Size: =11
+                                          Text: ="Een werkplek wordt niet verwijderd maar op Actief = Nee gezet, zodat oude meldingen kloppen."
+                              - rctPDiv2WP:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(224, 227, 231, 1)
+                                    Height: =1
+                                    LayoutMinHeight: =1
+                                    LayoutMinWidth: =16
+                                    Width: =Parent.Width
+                              - conPFootWP:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =64
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =8
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =16
+                                    PaddingRight: =16
+                                  Children:
+                                    - btnPSaveWP:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Werkplek opslaan"
+                                          BasePaletteColor: =RGBA(238, 127, 0, 1)
+                                          Height: =36
+                                          Icon: ="Save"
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          OnSelect: |-
+                                            =If(
+                                                IsBlank(Trim(txtFTitleWP.Text)),
+                                                Notify("Naam is verplicht.", NotificationType.Error),
+                                                IsBlank(Upper(Trim(txtFCodeWP.Text))),
+                                                Notify("Werkplekcode is verplicht.", NotificationType.Error),
+                                                !IsMatch(Upper(Trim(txtFCodeWP.Text)), "[A-Z0-9-]{2,20}", MatchOptions.Complete),
+                                                Notify("Werkplekcode: 2 tot 20 tekens, alleen hoofdletters, cijfers en streepjes (bijv. OOT-01).", NotificationType.Error),
+                                                IsBlank(ddFVestWP.Selected.Value),
+                                                Notify("Vestiging is verplicht.", NotificationType.Error),
+                                                !IsBlank(LookUp(VAW_Werkplekken, WerkplekCode = Upper(Trim(txtFCodeWP.Text)) && ID <> wpSelID)),
+                                                Notify("Deze werkplekcode bestaat al.", NotificationType.Error),
+                                                !wpNieuw && ddFActiefWP.Selected.Value = "Nee" && LookUp(colWPLijst, ID = wpSelID).Actief && !wpConfirm,
+                                                UpdateContext({wpConfirm: true});
+                                                Notify("Een inactieve werkplek is niet meer te kiezen voor meldingen. Klik nogmaals op Bevestig.", NotificationType.Warning),
+                                                IfError(
+                                                    With(
+                                                        {
+                                                            r: Patch(
+                                                                VAW_Werkplekken,
+                                                                If(wpNieuw, Defaults(VAW_Werkplekken), LookUp(VAW_Werkplekken, ID = wpSelID)),
+                                                                {
+                                                                    Title: Trim(txtFTitleWP.Text),
+                                                                    WerkplekCode: Upper(Trim(txtFCodeWP.Text)),
+                                                                    Vestiging: {Value: ddFVestWP.Selected.Value},
+                                                                    Actief: ddFActiefWP.Selected.Value = "Ja",
+                                                                    Plaatsomschrijving: Trim(txtFPlaatsWP.Text)
+                                                                }
+                                                            )
+                                                        },
+                                                        ClearCollect(
+                                                            colWPLijst,
+                                                            If(
+                                                                wpToonInactief,
+                                                                Filter(VAW_Werkplekken, ID > 0),
+                                                                Filter(VAW_Werkplekken, Actief = true)
+                                                            )
+                                                        );
+                                                        If(
+                                                            IsBlank(LookUp(colWPLijst, ID = r.ID)),
+                                                            UpdateContext({wpSelID: 0, wpNieuw: false, wpConfirm: false});
+                                                            Notify("Opgeslagen. Deze werkplek is inactief; kies Ook inactieve om hem te zien.", NotificationType.Information),
+                                                            UpdateContext({wpSelID: r.ID, wpNieuw: false, wpConfirm: false});
+                                                            Notify("Opgeslagen.", NotificationType.Success)
+                                                        )
+                                                    ),
+                                                    Notify("Opslaan is mislukt (bestaat de code al?): " & FirstError.Message, NotificationType.Error)
+                                                )
+                                            )
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          Text: =If(wpConfirm, "Bevestig", "Opslaan")
+                                          Visible: =Coalesce(gblRol, "") = "Beheerder"
+                                          Width: =120
+                                    - btnPCancelWP:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Annuleren"
+                                          Appearance: =ButtonAppearance.Outline
+                                          BasePaletteColor: =RGBA(238, 127, 0, 1)
+                                          Height: =36
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          OnSelect: |-
+                                            =UpdateContext({wpSelID: 0, wpNieuw: false, wpConfirm: false})
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          Text: ="Annuleren"
+                                          Width: =110
+      - htmlNavBlurWP:
+          Control: HtmlViewer@2.1.0
+          Properties:
+            Height: =Parent.Height
+            HtmlText: ="<div style='display:block;width:" & Self.Width & "px;height:" & (Self.Height - 1) & "px;background:rgba(0,0,0,0.3);backdrop-filter:blur(6px);'></div>"
+            OnSelect: =Set(varNavOpen, false)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Visible: =false && varNavOpen
+            Width: =Parent.Width
+      - cntNavHostWP:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 87, 138, 1)
+            Height: =Parent.Height
+            Visible: =true || varNavOpen
+            Width: =If(false, 260, If(_cmpNavIsExpanded, 260, 64))
+          Children:
+            - lblNavLogoWP:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =18
+                  Text: =If((_cmpNavIsExpanded || false), "Springendal", "S")
+                  Width: =Parent.Width - 64
+                  X: =20
+                  Y: =12
+            - icnNavToggleWP:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(214, 232, 244, 1)
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  Icon: =Icon.Hamburger
+                  OnSelect: =Set(_cmpNavIsExpanded, !_cmpNavIsExpanded)
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =40
+                  X: =If((_cmpNavIsExpanded || false), Parent.Width - 48, 12)
+                  Y: =12
+            - icnNavCloseWP:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(214, 232, 244, 1)
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  Icon: =Icon.Cancel
+                  OnSelect: =Set(varNavOpen, false)
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Visible: =false
+                  Width: =40
+                  X: =Parent.Width - 48
+                  Y: =12
+            - galNavWP:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =Parent.Height - 64 - 64
+                  Items: =Filter(nfNavBasis, IsSection || Coalesce(gblRol, "") in Split(Rollen, ";"))
+                  OnSelect: |-
+                    =Set(_cmpNavSelID, ThisItem.ID);
+                    Set(varNavOpen, false);
+                    Switch(
+                        ThisItem.ID,
+                        1, Navigate(scrDashboard, ScreenTransition.None),
+                        2, Navigate(scrOrganisaties, ScreenTransition.None),
+                        3, Navigate(scrLocaties, ScreenTransition.None),
+                        4, Navigate(scrAfdelingen, ScreenTransition.None),
+                        7, Navigate(scrLeveringen, ScreenTransition.None),
+                        16, Navigate(scrExtraArtikelen, ScreenTransition.None),
+                        17, Navigate(scrExtraBestellingen, ScreenTransition.None),
+                        14, Navigate(scrGebruikers, ScreenTransition.None),
+                        18, Navigate(scrITMeldingen, ScreenTransition.None),
+                        19, Navigate(scrWerkplekken, ScreenTransition.None),
+                        Notify("Deze module volgt in een latere fase.", NotificationType.Information)
+                    )
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =44
+                  Width: =Parent.Width
+                  Y: =64
+                Children:
+                  - conNavSelWP:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =If(ThisItem.ID = _cmpNavSelID, RGBA(238, 127, 0, 1), RGBA(0, 0, 0, 0))
+                        Height: =Parent.TemplateHeight - 6
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =!ThisItem.IsSection
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =3
+                  - imgNavIcoWP:
+                      Control: Image@2.2.3
+                      Properties:
+                        Height: =22
+                        Image: ="data:image/svg+xml;utf8," & EncodeUrl(LookUp(nfNavIcons, Name = ThisItem.Icon).SVG)
+                        OnSelect: =Select(Parent)
+                        Tooltip: =ThisItem.Title
+                        Visible: =!ThisItem.IsSection
+                        Width: =22
+                        X: =If((_cmpNavIsExpanded || false), 22, (Parent.TemplateWidth - 22) / 2)
+                        Y: =11
+                  - lblNavTxtWP:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.ID = _cmpNavSelID, RGBA(255, 255, 255, 1), RGBA(214, 232, 244, 1))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =ThisItem.Title
+                        Visible: =!ThisItem.IsSection && (_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 64
+                        Wrap: =false
+                        X: =56
+                  - lblNavSecWP:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(150, 190, 220, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10
+                        Text: =Upper(ThisItem.Title)
+                        Visible: =ThisItem.IsSection && (_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 30
+                        X: =22
+                        Y: =14
+                  - rctNavSecLineWP:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Fill: =RGBA(30, 110, 160, 1)
+                        Height: =1
+                        Visible: =ThisItem.IsSection && !(_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 32
+                        X: =16
+                        Y: =22
+            - rctNavFootLineWP:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  Fill: =RGBA(30, 110, 160, 1)
+                  Height: =1
+                  Width: =Parent.Width
+                  Y: =Parent.Height - 64
+            - htmNavAvatarWP:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: ="<div style='width:32px;height:32px;border-radius:50%;background:#E6F2F9;color:#00578A;font:700 13px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center'>" & Left(Coalesce(gblUserNaam, User().FullName), 1) & "</div>"
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Width: =34
+                  X: =16
+                  Y: =Parent.Height - 48
+            - lblNavUserWP:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: =Coalesce(gblUserNaam, User().FullName)
+                  Visible: =(_cmpNavIsExpanded || false)
+                  Width: =Parent.Width - 66
+                  Wrap: =false
+                  X: =58
+                  Y: =Parent.Height - 52
+            - lblNavRoleWP:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(150, 190, 220, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =18
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =11
+                  Text: =Coalesce(gblRol, "")
+                  Visible: =(_cmpNavIsExpanded || false)
+                  Width: =Parent.Width - 66
+                  X: =58
+                  Y: =Parent.Height - 32
+

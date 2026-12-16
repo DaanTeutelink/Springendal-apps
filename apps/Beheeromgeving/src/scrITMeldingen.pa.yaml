@@ -1,0 +1,1571 @@
+# ************************************************************************************************
+# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
+# Use the maker portal to create and edit your Power Apps.
+# 
+# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
+# 
+# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
+# ************************************************************************************************
+Screens:
+  scrITMeldingen:
+    Properties:
+      Fill: =RGBA(244, 245, 247, 1)
+      LoadingSpinnerColor: =RGBA(238, 127, 0, 1)
+      OnVisible: |-
+        =// IT-meldingen — leest en schrijft rechtstreeks naar SharePoint (IT_Meldingen). Alleen Beheerder.
+        Set(_cmpNavSelID, 18);
+        If(IsBlank(_cmpNavIsExpanded), Set(_cmpNavIsExpanded, true));
+        If(IsBlank(varNavOpen), Set(varNavOpen, false));
+        If(true && varNavOpen, Set(varNavOpen, false));
+        If(IsBlank(gblOpenScreen), Set(gblOpenScreen, ""); Set(gblOpenID, If(false, 0)));
+        UpdateContext({itmFilterStatus: "Open", itmFilterCat: "Alle", itmFilterWerkplek: 0, itmSelID: 0, itmConfirm: false});
+        Clear(colITMVorige);
+        // Alleen Beheerder: de rol heeft alleen dan leesrecht op IT_Meldingen. Anderen terug naar het dashboard.
+        If(
+            Coalesce(gblRol, "") <> "Beheerder",
+            Navigate(scrDashboard, ScreenTransition.None),
+            ClearCollect(colWerkplekken, Filter(VAW_Werkplekken, ID > 0));
+            ClearCollect(
+                colITMeldingen,
+                Filter(IT_Meldingen, Status.Value = "Nieuw" || Status.Value = "In behandeling" || Status.Value = "Wacht op onderdeel/leverancier")
+            );
+            If(CountRows(colITMeldingen) >= 500, Notify("Let op: de lijst is afgekapt op de rijlimiet (500). Er zijn meer meldingen; filter op een status.", NotificationType.Warning))
+        )
+    Children:
+      - cntRootITM:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(244, 245, 247, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutMinHeight: =0
+            LayoutMinWidth: =0
+            PaddingLeft: =If(true, If(_cmpNavIsExpanded, 260, 64), 0)
+            Width: =Parent.Width
+          Children:
+            - conAppBarITM:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =If(false, 64, 72)
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingLeft: =If(false, 8, 24)
+                  PaddingRight: =If(false, 12, 24)
+                Children:
+                  - icnMenuITM:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Menu openen"
+                        Color: =RGBA(29, 29, 27, 1)
+                        Height: =40
+                        HoverColor: =RGBA(238, 127, 0, 1)
+                        Icon: =Icon.Hamburger
+                        OnSelect: =Set(varNavOpen, true)
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        Visible: =false
+                        Width: =40
+                  - conTitlesITM:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Height: =Parent.Height
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutJustifyContent: =LayoutJustifyContent.Center
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblTitleITM:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(29, 29, 27, 1)
+                              Font: =Font.'Segoe UI'
+                              FontWeight: =FontWeight.Semibold
+                              Height: =30
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =If(false, 17, 20)
+                              Text: ="IT-meldingen"
+                              Wrap: =false
+                        - lblSubtitleITM:
+                            Control: Label@2.5.1
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Color: =RGBA(95, 99, 104, 1)
+                              Font: =Font.'Segoe UI'
+                              Height: =18
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: |-
+                                ="Beheer  ›  IT-meldingen (SharePoint: IT_Meldingen)"
+                              Wrap: =false
+                  - icnRefreshITM:
+                      Control: Classic/Icon@2.5.0
+                      Properties:
+                        AccessibleLabel: ="Gegevens opnieuw laden"
+                        Color: =RGBA(95, 99, 104, 1)
+                        Height: =40
+                        HoverColor: =RGBA(238, 127, 0, 1)
+                        Icon: =Icon.Reload
+                        OnSelect: |-
+                          =With(
+                              {_st: itmFilterStatus},
+                              ClearCollect(
+                                  colITMeldingen,
+                                  If(
+                                      _st = "Open",
+                                      Filter(IT_Meldingen, Status.Value = "Nieuw" || Status.Value = "In behandeling" || Status.Value = "Wacht op onderdeel/leverancier"),
+                                      _st = "Alle",
+                                      Filter(IT_Meldingen, Created >= DateAdd(Today(), -365, TimeUnit.Days)),
+                                      Filter(IT_Meldingen, Status.Value = _st)
+                                  )
+                              );
+                              If(CountRows(colITMeldingen) >= 500, Notify("Let op: de lijst is afgekapt op de rijlimiet (500). Er zijn meer meldingen; filter op een status.", NotificationType.Warning))
+                          );
+                          ClearCollect(colWerkplekken, Filter(VAW_Werkplekken, ID > 0));
+                          UpdateContext({itmSelID: 0, itmConfirm: false});
+                          Notify("Gegevens vernieuwd", NotificationType.Success)
+                        PaddingBottom: =8
+                        PaddingLeft: =8
+                        PaddingRight: =8
+                        PaddingTop: =8
+                        Tooltip: ="Gegevens opnieuw laden"
+                        Width: =40
+            - rctAppBarDivITM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  BorderStyle: =BorderStyle.None
+                  Fill: =RGBA(224, 227, 231, 1)
+                  Height: =1
+                  LayoutMinHeight: =1
+                  LayoutMinWidth: =16
+                  Width: =Parent.Width
+            - cntBodyITM:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =16
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =24
+                  PaddingLeft: =Max(24, (App.Width - If(_cmpNavIsExpanded, 260, 64) - 1720) / 2)
+                  PaddingRight: =Max(24, (App.Width - If(_cmpNavIsExpanded, 260, 64) - 1720) / 2)
+                  PaddingTop: =24
+                Children:
+                  - conToolbarITM:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - txtSearchITM:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              AccessibleLabel: ="Zoeken op titel"
+                              AlignInContainer: =AlignInContainer.Center
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              Color: =RGBA(29, 29, 27, 1)
+                              Default: =""
+                              DelayOutput: =true
+                              DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                              FocusedBorderColor: =RGBA(238, 127, 0, 1)
+                              FocusedBorderThickness: =2
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HintText: ="Zoek op titel (begint met)…"
+                              HoverBorderColor: =RGBA(160, 166, 174, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingLeft: =10
+                              RadiusBottomLeft: =6
+                              RadiusBottomRight: =6
+                              RadiusTopLeft: =6
+                              RadiusTopRight: =6
+                              Size: =12
+                              Width: =220
+                        - ddFilterStatusITM:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AccessibleLabel: ="Filter op status"
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              ChevronBackground: =RGBA(255, 255, 255, 1)
+                              ChevronFill: =RGBA(95, 99, 104, 1)
+                              Color: =RGBA(29, 29, 27, 1)
+                              Default: ="Open"
+                              DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverFill: =RGBA(230, 242, 249, 1)
+                              Items: |-
+                                =Ungroup(Table({G: ["Open"]}, {G: Choices(IT_Meldingen.Status)}, {G: ["Alle"]}), G)
+                              Items.Value: =Value
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateContext({itmFilterStatus: Self.Selected.Value, itmSelID: 0, itmConfirm: false});
+                                With(
+                                    {_st: Self.Selected.Value},
+                                    ClearCollect(
+                                        colITMeldingen,
+                                        If(
+                                            _st = "Open",
+                                            Filter(IT_Meldingen, Status.Value = "Nieuw" || Status.Value = "In behandeling" || Status.Value = "Wacht op onderdeel/leverancier"),
+                                            _st = "Alle",
+                                            Filter(IT_Meldingen, Created >= DateAdd(Today(), -365, TimeUnit.Days)),
+                                            Filter(IT_Meldingen, Status.Value = _st)
+                                        )
+                                    );
+                                    If(CountRows(colITMeldingen) >= 500, Notify("Let op: de lijst is afgekapt op de rijlimiet (500). Er zijn meer meldingen; filter op een status.", NotificationType.Warning))
+                                )
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(238, 127, 0, 1)
+                              Size: =12
+                              Width: =190
+                        - ddFilterWerkplekITM:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AccessibleLabel: ="Filter op werkplek"
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              ChevronBackground: =RGBA(255, 255, 255, 1)
+                              ChevronFill: =RGBA(95, 99, 104, 1)
+                              Color: =RGBA(29, 29, 27, 1)
+                              Default: ="Alle werkplekken"
+                              DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverFill: =RGBA(230, 242, 249, 1)
+                              Items: |-
+                                =Ungroup(Table({G: Table({Value: "Alle werkplekken", Id: 0}, {Value: "Onbekende werkplek", Id: -1})}, {G: ForAll(SortByColumns(Filter(colWerkplekken, Actief), "Title"), {Value: Title & " (" & WerkplekCode & ")", Id: ID})}), G)
+                              Items.Value: =Value
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateContext({itmFilterWerkplek: Self.Selected.Id})
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(238, 127, 0, 1)
+                              Size: =12
+                              Width: =250
+                        - ddFilterCatITM:
+                            Control: Classic/DropDown@2.3.1
+                            Properties:
+                              AccessibleLabel: ="Filter op categorie"
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              ChevronBackground: =RGBA(255, 255, 255, 1)
+                              ChevronFill: =RGBA(95, 99, 104, 1)
+                              Color: =RGBA(29, 29, 27, 1)
+                              Default: ="Alle"
+                              DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                              Font: =Font.'Segoe UI'
+                              Height: =36
+                              HoverFill: =RGBA(230, 242, 249, 1)
+                              Items: |-
+                                =Ungroup(Table({G: ["Alle"]}, {G: Choices(IT_Meldingen.Categorie)}), G)
+                              Items.Value: =Value
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              OnChange: |-
+                                =UpdateContext({itmFilterCat: Self.Selected.Value})
+                              SelectionColor: =RGBA(255, 255, 255, 1)
+                              SelectionFill: =RGBA(238, 127, 0, 1)
+                              Size: =12
+                              Width: =150
+                        - spcToolbarITM:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              Height: =1
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                        - lblCountITM:
+                            Control: ModernText@1.0.2
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              AutoHeight: =true
+                              Color: =RGBA(95, 99, 104, 1)
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Size: =12
+                              Text: =CountRows(galListITM.AllItems) & " meldingen" & If(itmFilterStatus = "Alle", " (laatste 12 maanden)", "")
+                  - conContentITM:
+                      Control: GroupContainer@1.5.0
+                      Variant: AutoLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - cntListITM:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                            Children:
+                              - conHeadListITM:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: ManualLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    Fill: =RGBA(249, 250, 251, 1)
+                                    FillPortions: =0
+                                    Height: =40
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                  Children:
+                                    - lblHList0ITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="GEMELD"
+                                          Visible: =Parent.Width >= 620
+                                          Width: =(Parent.Width - 64) * 0.14 - 12
+                                          X: =(Parent.Width - 64) * 0.0 + 16
+                                    - lblHList1ITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="WERKPLEK"
+                                          Width: =If(Parent.Width < 620, (Parent.Width - 64) * 0.62, (Parent.Width - 64) * 0.32) - 12
+                                          X: =If(Parent.Width < 620, (Parent.Width - 64) * 0.0, (Parent.Width - 64) * 0.14) + 16
+                                    - lblHList2ITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="CATEGORIE"
+                                          Visible: =Parent.Width >= 620
+                                          Width: =(Parent.Width - 64) * 0.13 - 12
+                                          X: =(Parent.Width - 64) * 0.46 + 16
+                                    - lblHList3ITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="URGENTIE"
+                                          Visible: =Parent.Width >= 620
+                                          Width: =(Parent.Width - 64) * 0.17 - 12
+                                          X: =(Parent.Width - 64) * 0.59 + 16
+                                    - lblHList4ITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: ="STATUS"
+                                          Width: =If(Parent.Width < 620, (Parent.Width - 64) * 0.38, (Parent.Width - 64) * 0.24) - 12
+                                          X: =If(Parent.Width < 620, (Parent.Width - 64) * 0.62, (Parent.Width - 64) * 0.76) + 16
+                              - rctHeadListITM:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(224, 227, 231, 1)
+                                    Height: =1
+                                    LayoutMinHeight: =1
+                                    LayoutMinWidth: =16
+                                    Width: =Parent.Width
+                              - galListITM:
+                                  Control: Gallery@2.15.0
+                                  Variant: Vertical
+                                  Properties:
+                                    AccessibleLabel: ="Lijst met IT-meldingen"
+                                    Items: |-
+                                      =SortByColumns(
+                                          Filter(
+                                              AddColumns(
+                                                  colITMeldingen As m,
+                                                  WpNaam, Coalesce(m.Werkplek.Value, "Onbekende werkplek"),
+                                                  WpSub, If(IsBlank(m.Werkplek.Id), "Ingevulde code: " & Coalesce(m.WerkplekCodeIngevuld, "geen"), Coalesce(LookUp(colWerkplekken, ID = m.Werkplek.Id).Vestiging.Value, "")),
+                                                  UrgSort, If(m.Urgentie.Value = "Kan niet werken", 0, 1)
+                                              ),
+                                              itmFilterCat = "Alle" || Categorie.Value = itmFilterCat,
+                                              itmFilterWerkplek = 0 || (itmFilterWerkplek = -1 && IsBlank(Werkplek.Id)) || Werkplek.Id = itmFilterWerkplek,
+                                              IsBlank(Trim(txtSearchITM.Text)) || StartsWith(Title, Trim(txtSearchITM.Text))
+                                          ),
+                                          "UrgSort", SortOrder.Ascending,
+                                          "Created", SortOrder.Ascending
+                                      )
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =UpdateContext({itmSelID: ThisItem.ID, itmConfirm: false});
+                                      Clear(colITMVorige);
+                                      If(
+                                          !IsBlank(ThisItem.Werkplek.Id),
+                                          Collect(
+                                              colITMVorige,
+                                              FirstN(
+                                                  SortByColumns(Filter(IT_Meldingen, Werkplek.Id = ThisItem.Werkplek.Id), "Created", SortOrder.Descending),
+                                                  6
+                                              )
+                                          );
+                                          RemoveIf(colITMVorige, ID = ThisItem.ID)
+                                      )
+                                    TemplateFill: =If(ThisItem.ID = itmSelID, RGBA(230, 242, 249, 1), RGBA(255, 255, 255, 1))
+                                    TemplatePadding: =0
+                                    TemplateSize: =60
+                                  Children:
+                                    - lblList0ITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          Height: =60
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =Text(ThisItem.Created, "dd-mm-yyyy")
+                                          Visible: =Parent.TemplateWidth >= 620
+                                          Width: =(Parent.TemplateWidth - 64) * 0.14 - 12
+                                          Wrap: =false
+                                          X: =(Parent.TemplateWidth - 64) * 0.0 + 16
+                                    - lblList1aITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =22
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =ThisItem.WpNaam
+                                          Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.62, (Parent.TemplateWidth - 64) * 0.32) - 12
+                                          Wrap: =false
+                                          X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.0, (Parent.TemplateWidth - 64) * 0.14) + 16
+                                          Y: =10
+                                    - lblList1bITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Font: =Font.'Segoe UI'
+                                          Height: =18
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =11
+                                          Text: =ThisItem.WpSub
+                                          Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.62, (Parent.TemplateWidth - 64) * 0.32) - 12
+                                          Wrap: =false
+                                          X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.0, (Parent.TemplateWidth - 64) * 0.14) + 16
+                                          Y: =32
+                                    - lblList2ITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          Font: =Font.'Segoe UI'
+                                          Height: =60
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =12
+                                          Text: =ThisItem.Categorie.Value
+                                          Visible: =Parent.TemplateWidth >= 620
+                                          Width: =(Parent.TemplateWidth - 64) * 0.13 - 12
+                                          Wrap: =false
+                                          X: =(Parent.TemplateWidth - 64) * 0.46 + 16
+                                    - htmList3ITM:
+                                        Control: HtmlViewer@2.1.0
+                                        Properties:
+                                          Height: =30
+                                          HtmlText: |-
+                                            =With(
+                                                {_s: ThisItem.Urgentie.Value},
+                                                If(
+                                                    IsBlank(_s),
+                                                    "",
+                                                    "<div style='padding-top:4px'><span style='display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;background:" &
+                                                    Switch(_s, "Kan niet werken", "#FDE8CC", "Kan werken", "#F3F4F6", "#F3F4F6") & ";color:" &
+                                                    Switch(_s, "Kan niet werken", "#9A4F00", "Kan werken", "#4B5563", "#4B5563") & "'>" & _s & "</span></div>"
+                                                )
+                                            )
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Visible: =Parent.TemplateWidth >= 620
+                                          Width: =(Parent.TemplateWidth - 64) * 0.17 - 12
+                                          X: =(Parent.TemplateWidth - 64) * 0.59 + 16
+                                          Y: =15
+                                    - htmList4ITM:
+                                        Control: HtmlViewer@2.1.0
+                                        Properties:
+                                          Height: =30
+                                          HtmlText: |-
+                                            =With(
+                                                {_s: ThisItem.Status.Value},
+                                                If(
+                                                    IsBlank(_s),
+                                                    "",
+                                                    "<div style='padding-top:4px'><span style='display:inline-block;white-space:nowrap;padding:3px 10px;border-radius:999px;font-family:Segoe UI,sans-serif;font-size:12px;font-weight:600;background:" &
+                                                    Switch(_s, "Nieuw", "#FEF3C7", "In behandeling", "#DBEAFE", "Wacht op onderdeel/leverancier", "#EDE9FE", "Opgelost", "#E6F2F9", "Geen actie", "#F3F4F6", "#F3F4F6") & ";color:" &
+                                                    Switch(_s, "Nieuw", "#92400E", "In behandeling", "#1E40AF", "Wacht op onderdeel/leverancier", "#5B21B6", "Opgelost", "#00578A", "Geen actie", "#4B5563", "#4B5563") & "'>" & _s & "</span></div>"
+                                                )
+                                            )
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Width: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.38, (Parent.TemplateWidth - 64) * 0.24) - 12
+                                          X: =If(Parent.TemplateWidth < 620, (Parent.TemplateWidth - 64) * 0.62, (Parent.TemplateWidth - 64) * 0.76) + 16
+                                          Y: =15
+                                    - icnRowListITM:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          AccessibleLabel: ="Details openen"
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Height: =24
+                                          HoverColor: =RGBA(238, 127, 0, 1)
+                                          Icon: =Icon.ChevronRight
+                                          OnSelect: =Select(Parent)
+                                          PaddingBottom: =4
+                                          PaddingLeft: =4
+                                          PaddingRight: =4
+                                          PaddingTop: =4
+                                          Width: =24
+                                          X: =Parent.TemplateWidth - 52
+                                          Y: =18
+                                    - rctRowListITM:
+                                        Control: Rectangle@2.3.0
+                                        Properties:
+                                          BorderStyle: =BorderStyle.None
+                                          Fill: =RGBA(238, 240, 243, 1)
+                                          Height: =1
+                                          Width: =Parent.TemplateWidth
+                                          Y: =Parent.TemplateHeight - 1
+                              - lblEmptyListITM:
+                                  Control: Label@2.5.1
+                                  Properties:
+                                    Align: =Align.Center
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Color: =RGBA(95, 99, 104, 1)
+                                    Font: =Font.'Segoe UI'
+                                    Height: =80
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Text: ="Geen meldingen"
+                                    Visible: =CountRows(galListITM.AllItems) = 0
+                        - cntPanelITM:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              BorderColor: =RGBA(224, 227, 231, 1)
+                              BorderThickness: =1
+                              DropShadow: =DropShadow.None
+                              Fill: =RGBA(255, 255, 255, 1)
+                              FillPortions: =0
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              RadiusBottomLeft: =12
+                              RadiusBottomRight: =12
+                              RadiusTopLeft: =12
+                              RadiusTopRight: =12
+                              Visible: =itmSelID > 0 && !IsBlank(LookUp(colITMeldingen, ID = itmSelID))
+                              Width: =Max(380, Min(440, Parent.Width * 0.38))
+                            Children:
+                              - conPHeadITM:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =56
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =16
+                                    PaddingRight: =8
+                                  Children:
+                                    - lblPTitleITM:
+                                        Control: Label@2.5.1
+                                        Properties:
+                                          AlignInContainer: =AlignInContainer.Center
+                                          Color: =RGBA(29, 29, 27, 1)
+                                          FillPortions: =1
+                                          Font: =Font.'Segoe UI'
+                                          FontWeight: =FontWeight.Semibold
+                                          Height: =28
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          PaddingBottom: =0
+                                          PaddingLeft: =0
+                                          PaddingRight: =0
+                                          PaddingTop: =0
+                                          Size: =16
+                                          Text: =Coalesce(LookUp(colITMeldingen, ID = itmSelID).Title, "Melding")
+                                          Wrap: =false
+                                    - icnPCloseITM:
+                                        Control: Classic/Icon@2.5.0
+                                        Properties:
+                                          AccessibleLabel: ="Paneel sluiten"
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          Height: =36
+                                          HoverColor: =RGBA(238, 127, 0, 1)
+                                          Icon: =Icon.Cancel
+                                          OnSelect: |-
+                                            =UpdateContext({itmSelID: 0, itmConfirm: false})
+                                          PaddingBottom: =8
+                                          PaddingLeft: =8
+                                          PaddingRight: =8
+                                          PaddingTop: =8
+                                          Tooltip: ="Paneel sluiten"
+                                          Width: =36
+                              - rctPDiv1ITM:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(224, 227, 231, 1)
+                                    Height: =1
+                                    LayoutMinHeight: =1
+                                    LayoutMinWidth: =16
+                                    Width: =Parent.Width
+                              - cntPBodyITM:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    LayoutAlignItems: =LayoutAlignItems.Stretch
+                                    LayoutDirection: =LayoutDirection.Vertical
+                                    LayoutGap: =12
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    LayoutOverflowY: =LayoutOverflow.Scroll
+                                    PaddingBottom: =16
+                                    PaddingLeft: =16
+                                    PaddingRight: =16
+                                    PaddingTop: =16
+                                  Children:
+                                    - grpRGemeld:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =40
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =2
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblRGemeld:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Gemeld"
+                                          - lblVGemeld:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: =Text(LookUp(colITMeldingen, ID = itmSelID).Created, "dd-mm-yyyy hh:mm")
+                                    - grpRWerkplek:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =40
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =2
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblRWerkplek:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Werkplek"
+                                          - lblVWerkplek:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: |-
+                                                  =Coalesce(LookUp(colITMeldingen, ID = itmSelID).Werkplek.Value, "Onbekende werkplek") & If(IsBlank(LookUp(colITMeldingen, ID = itmSelID).Werkplek.Id), "  (ingevulde code: " & Coalesce(LookUp(colITMeldingen, ID = itmSelID).WerkplekCodeIngevuld, "geen") & ")", "")
+                                    - grpRCatUrg:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =40
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =2
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblRCatUrg:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Categorie en urgentie"
+                                          - lblVCatUrg:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: =LookUp(colITMeldingen, ID = itmSelID).Categorie.Value & "  ·  " & LookUp(colITMeldingen, ID = itmSelID).Urgentie.Value
+                                    - grpFOmschr:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =134
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblFOmschr:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Omschrijving"
+                                          - txtFOmschrijvingITM:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                AccessibleLabel: ="Omschrijving van de melding (alleen lezen)"
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                BorderColor: =RGBA(224, 227, 231, 1)
+                                                BorderThickness: =1
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Default: =LookUp(colITMeldingen, ID = itmSelID).Omschrijving
+                                                DisplayMode: =DisplayMode.View
+                                                FocusedBorderColor: =RGBA(238, 127, 0, 1)
+                                                FocusedBorderThickness: =2
+                                                Font: =Font.'Segoe UI'
+                                                Height: =110
+                                                HoverBorderColor: =RGBA(160, 166, 174, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Mode: =TextMode.MultiLine
+                                                PaddingLeft: =10
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =12
+                                    - grpFStatus:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =60
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblFStatus:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Status *"
+                                          - ddFStatusITM:
+                                              Control: Classic/DropDown@2.3.1
+                                              Properties:
+                                                AccessibleLabel: ="Status"
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                BorderColor: =RGBA(224, 227, 231, 1)
+                                                BorderThickness: =1
+                                                ChevronBackground: =RGBA(255, 255, 255, 1)
+                                                ChevronFill: =RGBA(95, 99, 104, 1)
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Default: =LookUp(colITMeldingen, ID = itmSelID).Status.Value
+                                                DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                                                Font: =Font.'Segoe UI'
+                                                Height: =36
+                                                HoverFill: =RGBA(230, 242, 249, 1)
+                                                Items: =Choices(IT_Meldingen.Status)
+                                                Items.Value: =Value
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                SelectionColor: =RGBA(255, 255, 255, 1)
+                                                SelectionFill: =RGBA(238, 127, 0, 1)
+                                                Size: =12
+                                    - grpFOplossing:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =124
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =4
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - lblFOplossing:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Oplossing"
+                                          - txtFOplossingITM:
+                                              Control: Classic/TextInput@2.3.2
+                                              Properties:
+                                                AccessibleLabel: ="Oplossing"
+                                                AlignInContainer: =AlignInContainer.Stretch
+                                                BorderColor: =RGBA(224, 227, 231, 1)
+                                                BorderThickness: =1
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Default: =LookUp(colITMeldingen, ID = itmSelID).Oplossing
+                                                DisplayMode: =If((Coalesce(gblRol, "") = "Beheerder"), DisplayMode.Edit, DisplayMode.View)
+                                                FocusedBorderColor: =RGBA(238, 127, 0, 1)
+                                                FocusedBorderThickness: =2
+                                                Font: =Font.'Segoe UI'
+                                                Height: =100
+                                                HintText: ="Wat is er gedaan? Geen namen of klantgegevens."
+                                                HoverBorderColor: =RGBA(160, 166, 174, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Mode: =TextMode.MultiLine
+                                                PaddingLeft: =10
+                                                RadiusBottomLeft: =6
+                                                RadiusBottomRight: =6
+                                                RadiusTopLeft: =6
+                                                RadiusTopRight: =6
+                                                Size: =12
+                                    - grpRDatumOpgelost:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =40
+                                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                                          LayoutDirection: =LayoutDirection.Vertical
+                                          LayoutGap: =2
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Visible: =!IsBlank(LookUp(colITMeldingen, ID = itmSelID).DatumOpgelost)
+                                        Children:
+                                          - lblRDatumOpgelost:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(95, 99, 104, 1)
+                                                FontWeight: =FontWeight.Semibold
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: ="Datum opgelost"
+                                          - lblVDatumOpgelost:
+                                              Control: ModernText@1.0.2
+                                              Properties:
+                                                AutoHeight: =true
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                LayoutMinHeight: =0
+                                                LayoutMinWidth: =0
+                                                Size: =12
+                                                Text: =Text(LookUp(colITMeldingen, ID = itmSelID).DatumOpgelost, "dd-mm-yyyy hh:mm")
+                                    - conActionsITM:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          FillPortions: =0
+                                          Height: =40
+                                          LayoutAlignItems: =LayoutAlignItems.Center
+                                          LayoutDirection: =LayoutDirection.Horizontal
+                                          LayoutGap: =8
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                        Children:
+                                          - btnOpgelostITM:
+                                              Control: ModernButton@1.0.0
+                                              Properties:
+                                                AccessibleLabel: ="Markeer als opgelost"
+                                                BasePaletteColor: =RGBA(238, 127, 0, 1)
+                                                Height: =36
+                                                LayoutMinHeight: =16
+                                                LayoutMinWidth: =16
+                                                OnSelect: |-
+                                                  =IfError(
+                                                      With(
+                                                          {_rec: LookUp(IT_Meldingen, ID = itmSelID)},
+                                                          Patch(
+                                                              IT_Meldingen,
+                                                              _rec,
+                                                              {
+                                                                  Status: {Value: "Opgelost"},
+                                                                  Oplossing: Trim(txtFOplossingITM.Text),
+                                                                  DatumOpgelost: Now()
+                                                              }
+                                                          )
+                                                      );
+                                                      With(
+                                                          {_st: itmFilterStatus},
+                                                          ClearCollect(
+                                                              colITMeldingen,
+                                                              If(
+                                                                  _st = "Open",
+                                                                  Filter(IT_Meldingen, Status.Value = "Nieuw" || Status.Value = "In behandeling" || Status.Value = "Wacht op onderdeel/leverancier"),
+                                                                  _st = "Alle",
+                                                                  Filter(IT_Meldingen, Created >= DateAdd(Today(), -365, TimeUnit.Days)),
+                                                                  Filter(IT_Meldingen, Status.Value = _st)
+                                                              )
+                                                          );
+                                                          If(CountRows(colITMeldingen) >= 500, Notify("Let op: de lijst is afgekapt op de rijlimiet (500). Er zijn meer meldingen; filter op een status.", NotificationType.Warning))
+                                                      );
+                                                      If(IsBlank(LookUp(colITMeldingen, ID = itmSelID)), UpdateContext({itmSelID: 0}));
+                                                      UpdateContext({itmConfirm: false});
+                                                      Notify("Melding opgelost.", NotificationType.Success),
+                                                      Notify("Opslaan is mislukt: " & FirstError.Message, NotificationType.Error)
+                                                  )
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                Text: ="Opgelost"
+                                                Visible: =!(LookUp(colITMeldingen, ID = itmSelID).Status.Value in ["Opgelost", "Geen actie"])
+                                                Width: =110
+                                          - btnGeenActieITM:
+                                              Control: ModernButton@1.0.0
+                                              Properties:
+                                                AccessibleLabel: ="Sluit zonder actie"
+                                                Appearance: =ButtonAppearance.Outline
+                                                BasePaletteColor: =RGBA(238, 127, 0, 1)
+                                                Height: =36
+                                                LayoutMinHeight: =16
+                                                LayoutMinWidth: =16
+                                                OnSelect: |-
+                                                  =IfError(
+                                                      With(
+                                                          {_rec: LookUp(IT_Meldingen, ID = itmSelID)},
+                                                          Patch(
+                                                              IT_Meldingen,
+                                                              _rec,
+                                                              {
+                                                                  Status: {Value: "Geen actie"},
+                                                                  Oplossing: Trim(txtFOplossingITM.Text),
+                                                                  DatumOpgelost: Now()
+                                                              }
+                                                          )
+                                                      );
+                                                      With(
+                                                          {_st: itmFilterStatus},
+                                                          ClearCollect(
+                                                              colITMeldingen,
+                                                              If(
+                                                                  _st = "Open",
+                                                                  Filter(IT_Meldingen, Status.Value = "Nieuw" || Status.Value = "In behandeling" || Status.Value = "Wacht op onderdeel/leverancier"),
+                                                                  _st = "Alle",
+                                                                  Filter(IT_Meldingen, Created >= DateAdd(Today(), -365, TimeUnit.Days)),
+                                                                  Filter(IT_Meldingen, Status.Value = _st)
+                                                              )
+                                                          );
+                                                          If(CountRows(colITMeldingen) >= 500, Notify("Let op: de lijst is afgekapt op de rijlimiet (500). Er zijn meer meldingen; filter op een status.", NotificationType.Warning))
+                                                      );
+                                                      If(IsBlank(LookUp(colITMeldingen, ID = itmSelID)), UpdateContext({itmSelID: 0}));
+                                                      UpdateContext({itmConfirm: false});
+                                                      Notify("Melding gesloten zonder actie.", NotificationType.Success),
+                                                      Notify("Opslaan is mislukt: " & FirstError.Message, NotificationType.Error)
+                                                  )
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                Text: ="Geen actie"
+                                                Visible: =!(LookUp(colITMeldingen, ID = itmSelID).Status.Value in ["Opgelost", "Geen actie"])
+                                                Width: =120
+                                          - btnHeropenITM:
+                                              Control: ModernButton@1.0.0
+                                              Properties:
+                                                AccessibleLabel: ="Heropen melding"
+                                                Appearance: =ButtonAppearance.Outline
+                                                BasePaletteColor: =RGBA(238, 127, 0, 1)
+                                                Height: =36
+                                                LayoutMinHeight: =16
+                                                LayoutMinWidth: =16
+                                                OnSelect: |-
+                                                  =IfError(
+                                                      With(
+                                                          {_rec: LookUp(IT_Meldingen, ID = itmSelID)},
+                                                          Patch(
+                                                              IT_Meldingen,
+                                                              _rec,
+                                                              {
+                                                                  Status: {Value: "In behandeling"},
+                                                                  Oplossing: Trim(txtFOplossingITM.Text),
+                                                                  DatumOpgelost: Blank()
+                                                              }
+                                                          )
+                                                      );
+                                                      With(
+                                                          {_st: itmFilterStatus},
+                                                          ClearCollect(
+                                                              colITMeldingen,
+                                                              If(
+                                                                  _st = "Open",
+                                                                  Filter(IT_Meldingen, Status.Value = "Nieuw" || Status.Value = "In behandeling" || Status.Value = "Wacht op onderdeel/leverancier"),
+                                                                  _st = "Alle",
+                                                                  Filter(IT_Meldingen, Created >= DateAdd(Today(), -365, TimeUnit.Days)),
+                                                                  Filter(IT_Meldingen, Status.Value = _st)
+                                                              )
+                                                          );
+                                                          If(CountRows(colITMeldingen) >= 500, Notify("Let op: de lijst is afgekapt op de rijlimiet (500). Er zijn meer meldingen; filter op een status.", NotificationType.Warning))
+                                                      );
+                                                      If(IsBlank(LookUp(colITMeldingen, ID = itmSelID)), UpdateContext({itmSelID: 0}));
+                                                      UpdateContext({itmConfirm: false});
+                                                      Notify("Melding heropend.", NotificationType.Success),
+                                                      Notify("Opslaan is mislukt: " & FirstError.Message, NotificationType.Error)
+                                                  )
+                                                RadiusBottomLeft: =8
+                                                RadiusBottomRight: =8
+                                                RadiusTopLeft: =8
+                                                RadiusTopRight: =8
+                                                Text: ="Heropenen"
+                                                Visible: =LookUp(colITMeldingen, ID = itmSelID).Status.Value in ["Opgelost", "Geen actie"]
+                                                Width: =120
+                                    - lblVorigeTitelITM:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AutoHeight: =true
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          FontWeight: =FontWeight.Semibold
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Size: =12
+                                          Text: ="Eerdere meldingen op deze werkplek"
+                                          Visible: =CountRows(colITMVorige) > 0
+                                    - galVorigeITM:
+                                        Control: Gallery@2.15.0
+                                        Variant: Vertical
+                                        Properties:
+                                          AccessibleLabel: ="Eerdere meldingen op deze werkplek"
+                                          Height: =Min(5, CountRows(colITMVorige)) * 28
+                                          Items: =FirstN(colITMVorige, 5)
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          TemplatePadding: =0
+                                          TemplateSize: =28
+                                          Visible: =CountRows(colITMVorige) > 0
+                                        Children:
+                                          - lblVorigeRowITM:
+                                              Control: Label@2.5.1
+                                              Properties:
+                                                Color: =RGBA(29, 29, 27, 1)
+                                                Font: =Font.'Segoe UI'
+                                                Height: =28
+                                                PaddingBottom: =0
+                                                PaddingLeft: =0
+                                                PaddingRight: =0
+                                                PaddingTop: =0
+                                                Size: =12
+                                                Text: =Text(ThisItem.Created, "dd-mm-yyyy") & "  ·  " & ThisItem.Categorie.Value & "  ·  " & ThisItem.Status.Value
+                                                Width: =Parent.TemplateWidth
+                                                Wrap: =false
+                                    - lblPrivacyITM:
+                                        Control: ModernText@1.0.2
+                                        Properties:
+                                          AutoHeight: =true
+                                          Color: =RGBA(95, 99, 104, 1)
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                          Size: =11
+                                          Text: ="Staan er namen of klantgegevens in de omschrijving? Verwijder die uit de melding."
+                              - rctPDiv2ITM:
+                                  Control: Rectangle@2.3.0
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    BorderStyle: =BorderStyle.None
+                                    Fill: =RGBA(224, 227, 231, 1)
+                                    Height: =1
+                                    LayoutMinHeight: =1
+                                    LayoutMinWidth: =16
+                                    Width: =Parent.Width
+                              - conPFootITM:
+                                  Control: GroupContainer@1.5.0
+                                  Variant: AutoLayout
+                                  Properties:
+                                    DropShadow: =DropShadow.None
+                                    FillPortions: =0
+                                    Height: =64
+                                    LayoutAlignItems: =LayoutAlignItems.Center
+                                    LayoutDirection: =LayoutDirection.Horizontal
+                                    LayoutGap: =8
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingLeft: =16
+                                    PaddingRight: =16
+                                  Children:
+                                    - btnPSaveITM:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Wijzigingen opslaan"
+                                          BasePaletteColor: =RGBA(238, 127, 0, 1)
+                                          Height: =36
+                                          Icon: ="Save"
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          OnSelect: |-
+                                            =If(
+                                                IsBlank(ddFStatusITM.Selected.Value),
+                                                Notify("Kies een status.", NotificationType.Error),
+                                                IfError(
+                                                    With(
+                                                        {_rec: LookUp(IT_Meldingen, ID = itmSelID)},
+                                                        Patch(
+                                                            IT_Meldingen,
+                                                            _rec,
+                                                            {
+                                                                Status: {Value: ddFStatusITM.Selected.Value},
+                                                                Oplossing: Trim(txtFOplossingITM.Text),
+                                                                DatumOpgelost: If(ddFStatusITM.Selected.Value in ["Opgelost", "Geen actie"], Coalesce(LookUp(colITMeldingen, ID = itmSelID).DatumOpgelost, Now()), Blank())
+                                                            }
+                                                        )
+                                                    );
+                                                    With(
+                                                        {_st: itmFilterStatus},
+                                                        ClearCollect(
+                                                            colITMeldingen,
+                                                            If(
+                                                                _st = "Open",
+                                                                Filter(IT_Meldingen, Status.Value = "Nieuw" || Status.Value = "In behandeling" || Status.Value = "Wacht op onderdeel/leverancier"),
+                                                                _st = "Alle",
+                                                                Filter(IT_Meldingen, Created >= DateAdd(Today(), -365, TimeUnit.Days)),
+                                                                Filter(IT_Meldingen, Status.Value = _st)
+                                                            )
+                                                        );
+                                                        If(CountRows(colITMeldingen) >= 500, Notify("Let op: de lijst is afgekapt op de rijlimiet (500). Er zijn meer meldingen; filter op een status.", NotificationType.Warning))
+                                                    );
+                                                    If(IsBlank(LookUp(colITMeldingen, ID = itmSelID)), UpdateContext({itmSelID: 0}));
+                                                    UpdateContext({itmConfirm: false});
+                                                    Notify("Opgeslagen.", NotificationType.Success),
+                                                    Notify("Opslaan is mislukt: " & FirstError.Message, NotificationType.Error)
+                                                )
+                                            )
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          Text: ="Opslaan"
+                                          Visible: =Coalesce(gblRol, "") = "Beheerder"
+                                          Width: =120
+                                    - btnPCancelITM:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Sluiten"
+                                          Appearance: =ButtonAppearance.Outline
+                                          BasePaletteColor: =RGBA(238, 127, 0, 1)
+                                          Height: =36
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          OnSelect: |-
+                                            =UpdateContext({itmSelID: 0, itmConfirm: false})
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          Text: ="Sluiten"
+                                          Width: =100
+                                    - spcPFootITM:
+                                        Control: GroupContainer@1.5.0
+                                        Variant: AutoLayout
+                                        Properties:
+                                          DropShadow: =DropShadow.None
+                                          Height: =1
+                                          LayoutDirection: =LayoutDirection.Horizontal
+                                          LayoutMinHeight: =0
+                                          LayoutMinWidth: =0
+                                    - btnPDeleteITM:
+                                        Control: ModernButton@1.0.0
+                                        Properties:
+                                          AccessibleLabel: ="Melding verwijderen"
+                                          Appearance: =ButtonAppearance.Subtle
+                                          BasePaletteColor: =RGBA(220, 38, 38, 1)
+                                          Height: =36
+                                          Icon: ="Delete"
+                                          LayoutMinHeight: =16
+                                          LayoutMinWidth: =16
+                                          OnSelect: |-
+                                            =If(
+                                                itmConfirm,
+                                                IfError(
+                                                    Remove(IT_Meldingen, LookUp(IT_Meldingen, ID = itmSelID)),
+                                                    Notify("Verwijderen is mislukt: " & FirstError.Message, NotificationType.Error),
+                                                    RemoveIf(colITMeldingen, ID = itmSelID);
+                                                    UpdateContext({itmSelID: 0, itmConfirm: false});
+                                                    Notify("Verwijderd.", NotificationType.Information)
+                                                ),
+                                                UpdateContext({itmConfirm: true})
+                                            )
+                                          RadiusBottomLeft: =8
+                                          RadiusBottomRight: =8
+                                          RadiusTopLeft: =8
+                                          RadiusTopRight: =8
+                                          Text: =If(itmConfirm, "Bevestig", "Verwijderen")
+                                          Visible: =Coalesce(gblRol, "") = "Beheerder"
+                                          Width: =130
+      - htmlNavBlurITM:
+          Control: HtmlViewer@2.1.0
+          Properties:
+            Height: =Parent.Height
+            HtmlText: ="<div style='display:block;width:" & Self.Width & "px;height:" & (Self.Height - 1) & "px;background:rgba(0,0,0,0.3);backdrop-filter:blur(6px);'></div>"
+            OnSelect: =Set(varNavOpen, false)
+            PaddingBottom: =0
+            PaddingLeft: =0
+            PaddingRight: =0
+            PaddingTop: =0
+            Visible: =false && varNavOpen
+            Width: =Parent.Width
+      - cntNavHostITM:
+          Control: GroupContainer@1.5.0
+          Variant: ManualLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            Fill: =RGBA(0, 87, 138, 1)
+            Height: =Parent.Height
+            Visible: =true || varNavOpen
+            Width: =If(false, 260, If(_cmpNavIsExpanded, 260, 64))
+          Children:
+            - lblNavLogoITM:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Bold
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =18
+                  Text: =If((_cmpNavIsExpanded || false), "Springendal", "S")
+                  Width: =Parent.Width - 64
+                  X: =20
+                  Y: =12
+            - icnNavToggleITM:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(214, 232, 244, 1)
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  Icon: =Icon.Hamburger
+                  OnSelect: =Set(_cmpNavIsExpanded, !_cmpNavIsExpanded)
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Width: =40
+                  X: =If((_cmpNavIsExpanded || false), Parent.Width - 48, 12)
+                  Y: =12
+            - icnNavCloseITM:
+                Control: Classic/Icon@2.5.0
+                Properties:
+                  Color: =RGBA(214, 232, 244, 1)
+                  Height: =40
+                  HoverColor: =RGBA(255, 255, 255, 1)
+                  Icon: =Icon.Cancel
+                  OnSelect: =Set(varNavOpen, false)
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  Visible: =false
+                  Width: =40
+                  X: =Parent.Width - 48
+                  Y: =12
+            - galNavITM:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Height: =Parent.Height - 64 - 64
+                  Items: =Filter(nfNavBasis, IsSection || Coalesce(gblRol, "") in Split(Rollen, ";"))
+                  OnSelect: |-
+                    =Set(_cmpNavSelID, ThisItem.ID);
+                    Set(varNavOpen, false);
+                    Switch(
+                        ThisItem.ID,
+                        1, Navigate(scrDashboard, ScreenTransition.None),
+                        2, Navigate(scrOrganisaties, ScreenTransition.None),
+                        3, Navigate(scrLocaties, ScreenTransition.None),
+                        4, Navigate(scrAfdelingen, ScreenTransition.None),
+                        7, Navigate(scrLeveringen, ScreenTransition.None),
+                        16, Navigate(scrExtraArtikelen, ScreenTransition.None),
+                        17, Navigate(scrExtraBestellingen, ScreenTransition.None),
+                        14, Navigate(scrGebruikers, ScreenTransition.None),
+                        18, Navigate(scrITMeldingen, ScreenTransition.None),
+                        19, Navigate(scrWerkplekken, ScreenTransition.None),
+                        Notify("Deze module volgt in een latere fase.", NotificationType.Information)
+                    )
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =44
+                  Width: =Parent.Width
+                  Y: =64
+                Children:
+                  - conNavSelITM:
+                      Control: GroupContainer@1.5.0
+                      Variant: ManualLayout
+                      Properties:
+                        DropShadow: =DropShadow.None
+                        Fill: =If(ThisItem.ID = _cmpNavSelID, RGBA(238, 127, 0, 1), RGBA(0, 0, 0, 0))
+                        Height: =Parent.TemplateHeight - 6
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        Visible: =!ThisItem.IsSection
+                        Width: =Parent.TemplateWidth - 16
+                        X: =8
+                        Y: =3
+                  - imgNavIcoITM:
+                      Control: Image@2.2.3
+                      Properties:
+                        Height: =22
+                        Image: ="data:image/svg+xml;utf8," & EncodeUrl(LookUp(nfNavIcons, Name = ThisItem.Icon).SVG)
+                        OnSelect: =Select(Parent)
+                        Tooltip: =ThisItem.Title
+                        Visible: =!ThisItem.IsSection
+                        Width: =22
+                        X: =If((_cmpNavIsExpanded || false), 22, (Parent.TemplateWidth - 22) / 2)
+                        Y: =11
+                  - lblNavTxtITM:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =If(ThisItem.ID = _cmpNavSelID, RGBA(255, 255, 255, 1), RGBA(214, 232, 244, 1))
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        OnSelect: =Select(Parent)
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =ThisItem.Title
+                        Visible: =!ThisItem.IsSection && (_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 64
+                        Wrap: =false
+                        X: =56
+                  - lblNavSecITM:
+                      Control: Label@2.5.1
+                      Properties:
+                        Color: =RGBA(150, 190, 220, 1)
+                        Font: =Font.'Segoe UI'
+                        FontWeight: =FontWeight.Semibold
+                        Height: =26
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =10
+                        Text: =Upper(ThisItem.Title)
+                        Visible: =ThisItem.IsSection && (_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 30
+                        X: =22
+                        Y: =14
+                  - rctNavSecLineITM:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        BorderStyle: =BorderStyle.None
+                        Fill: =RGBA(30, 110, 160, 1)
+                        Height: =1
+                        Visible: =ThisItem.IsSection && !(_cmpNavIsExpanded || false)
+                        Width: =Parent.TemplateWidth - 32
+                        X: =16
+                        Y: =22
+            - rctNavFootLineITM:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  Fill: =RGBA(30, 110, 160, 1)
+                  Height: =1
+                  Width: =Parent.Width
+                  Y: =Parent.Height - 64
+            - htmNavAvatarITM:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  Height: =34
+                  HtmlText: ="<div style='width:32px;height:32px;border-radius:50%;background:#E6F2F9;color:#00578A;font:700 13px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center'>" & Left(Coalesce(gblUserNaam, User().FullName), 1) & "</div>"
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Width: =34
+                  X: =16
+                  Y: =Parent.Height - 48
+            - lblNavUserITM:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(255, 255, 255, 1)
+                  Font: =Font.'Segoe UI'
+                  FontWeight: =FontWeight.Semibold
+                  Height: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: =Coalesce(gblUserNaam, User().FullName)
+                  Visible: =(_cmpNavIsExpanded || false)
+                  Width: =Parent.Width - 66
+                  Wrap: =false
+                  X: =58
+                  Y: =Parent.Height - 52
+            - lblNavRoleITM:
+                Control: Label@2.5.1
+                Properties:
+                  Color: =RGBA(150, 190, 220, 1)
+                  Font: =Font.'Segoe UI'
+                  Height: =18
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =11
+                  Text: =Coalesce(gblRol, "")
+                  Visible: =(_cmpNavIsExpanded || false)
+                  Width: =Parent.Width - 66
+                  X: =58
+                  Y: =Parent.Height - 32
+

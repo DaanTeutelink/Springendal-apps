@@ -1018,6 +1018,8 @@ Screens:
                         16, Navigate(scrExtraArtikelen, ScreenTransition.None),
                         17, Navigate(scrExtraBestellingen, ScreenTransition.None),
                         14, Navigate(scrGebruikers, ScreenTransition.None),
+                        18, Navigate(scrITMeldingen, ScreenTransition.None),
+                        19, Navigate(scrWerkplekken, ScreenTransition.None),
                         Notify("Deze module volgt in een latere fase.", NotificationType.Information)
                     )
                   ShowScrollbar: =false
